@@ -1186,6 +1186,7 @@ button.lk { cursor: pointer; }
   const day = Math.max(1, CR.dayNumber(new Date()));
   /* CHANGELOG: newest first. Each improvement round adds one entry; this is also the record of what's been done. */
   const CHANGELOG = [
+    { v: 59, date: "2026-11-27", notes: ["Phone apps: the Android back button now pauses a run, closes menus and steps back one screen, instead of quitting the game", "Phone apps: vibration on hits, cores and trophies now uses your phone's own haptics, including on iPhone", "Phone apps no longer show web-only keyboard tips"] },
     { v: 58, date: "2026-11-25", notes: ["Getting ready for Google Play and the App Store: the phone apps only offer real store purchases, never a test checkout", "Challenge links sent from the phone apps open for your friends in any browser"] },
     { v: 57, date: "2026-11-24", notes: ["Smoother runs on phones: meteors, power-ups and boss cores now glow with light made once, instead of redrawn every frame", "Themed hazards keep their neon halo and trails, and cost your phone much less to draw"] },
     { v: 56, date: "2026-11-23", notes: ["Sound comes back after a phone call, Siri or switching apps on iPhone: just tap the screen", "The 3D ship returns after your phone switches apps, instead of staying flat for the rest of the session", "Game sounds now mix with your own music and follow the iPhone silent switch"] },
@@ -1197,7 +1198,6 @@ button.lk { cursor: pointer; }
     { v: 50, date: "2026-11-17", notes: ["Runs now pay coins for time flown too: 1 extra coin for every 15 seconds, on top of your stars", "Fresh Fuel: your first 5 runs each day pay double coins", "Runs pay up to 500 coins a day; missions, XP and trophies always count. It refills tomorrow"] },
     { v: 49, date: "2026-11-16", notes: ["Pilot rank reworked: XP now comes from time flown, stars and missions, so every run counts, not just big scores", "Early ranks come quicker, later ones take longer, and new titles wait past Legend: Legend II to V", "Ships, trails and upgrade levels now open step by step as you rank up, and each rank-up pays more coins", "You keep your rank and everything you own. The Hangar shows what each rank unlocks"] },
     { v: 48, date: "2026-11-15", notes: ["Fixed: Read lines aloud now speaks on iPhone and Android", "New Radio check button in Settings, with tips if your phone stays quiet", "The music softens while the crew is talking"] },
-    { v: 47, date: "2026-11-15", notes: ["New setting: Read lines aloud (beta). Your phone can speak the crew's radio lines out loud", "Vega, Bolt, Kestrel, Nova and the Silence each get their own voice", "Briefings wait for the voice to finish, and a tap still skips ahead", "Off by default. Turn it on in Settings to hear a radio check"] },
   ];
   const DAILY = CR.missions(day); /* v33: the day's three missions (MISSIONS is now the story campaign table) */
   /* ---------- LEVELS + PILOT RANK (app-side; uses window.CR but never changes it) ---------- */
@@ -2386,6 +2386,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
   const persist = () => { try { localStorage.setItem("cometrun:v2", JSON.stringify(save)); } catch (e) {} };
   const NATIVE = window.MP_NATIVE || null;   /* set by the store apps' bridge only; null on the web */
+  if (NATIVE) $(".foot").hidden = true; /* keyboard and web tips mean nothing inside a phone app */
   /* store apps never show a checkout that isn't real App Store / Google Play billing */
   const payLive = () => !!(window.COMET_PAYMENTS && window.COMET_PAYMENTS.buy), storeTab = () => !NATIVE || payLive();
   /* the last 20 errors on this device, for bug reports. Its own key, never the save; a repeating error writes at most 20 times a session */
@@ -4504,7 +4505,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     $("#tr-back").focus({ preventScroll: true });
   }
 
-  function vibrate(p) { if (!save.set.haptics) return; try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} }
+  function vibrate(p) { if (!save.set.haptics) return; try { if (NATIVE && NATIVE.haptic) NATIVE.haptic(p); else if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function burst(x, y, color, n) {
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 4;
@@ -4938,6 +4939,20 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   window.__MP_ROCKS = () => M3.info(); /* v52: read-only, for automated tests */
   window.__MP_GFX = () => ({ dpr: cv.width / Math.max(1, stage.getBoundingClientRect().width), autoDpr, draws: drawN, probing: !!qProbe }); /* read-only, for automated tests */
   window.__MP_CHAL = { encodeRun, decodeRun, chalRun, inputSeries, seriesInputs }; /* for automated tests */
+  /* the phone's back button in the store apps: true = handled here, false = on the start menu, so the app may offer to exit */
+  function appBack() {
+    const press = s => { const e = $(s); if (!e || e.hidden || !e.offsetParent) return false; e.click(); return true; };
+    if (press("#co-x")) return true;
+    if (state === "brief") { skipBrief(); return true; }
+    if (state === "play" || state === "countdown") { pause(); return true; }
+    if (state === "paused") { if (!$("#settings").hidden) press("#set-done"); else resume(); return true; }
+    if (state === "launch" || state === "dying") return true;
+    if (!$("#levels").hidden && $("#lv-go")) { sfx.tap(); renderLevels(); return true; }
+    for (const s of ["#set-done", "#tr-back", "#h-done", "#sh-back", "#lv-back", "#ch-no", "#ch-ok", "#end-done"]) if (press(s)) return true;
+    if (!$("#over").hidden) { sfx.tap(); showStart(); return true; }
+    return false;
+  }
+  window.__MP_APP = { back: appBack, pause: () => pause(), resumeAudio: () => audio(), state: () => state };
   window.__MP_STATE = () => ({ state, mode, t: me ? me.t : 0, x: me ? me.x : 0, y: me ? me.y : 0, pods: me ? me.pods : 0, podLost: me ? me.podLost : 0, frags: me ? me.frags : 0, spotted: me ? me.spotted : 0, stars: me ? me.stars : 0, motes: me ? me.motes : 0, beaconLit: me ? me.beaconLit : null, lives: me ? me.lives : 0, alive: !!(me && me.alive), level: curLevel ? curLevel.n : 0, seed: curLevel ? curLevel.seed : "" }); /* v39: read-only, for automated tests */
 
   // ---------- drawing ----------
