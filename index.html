@@ -59,7 +59,7 @@ h1 span { color: var(--ember); }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--rule); background: rgba(12,17,42,.7); white-space: nowrap; }
 .chip.coin b { color: var(--gold); }
 .chip.fire b { color: var(--ember); }
-/* v26: the top bar never pushes the page sideways on small phones; with an extra chip (Install) it wraps instead */
+/* the top bar never pushes the page sideways on small phones; with an extra chip (Install) it wraps instead */
 .top > h1 { flex: none; }
 .chips { min-width: 0; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
 @media (max-width: 400px) { h1 { font-size: 1.05rem; letter-spacing: .02em; } .chips { gap: 4px; } .chip { padding: 3px 7px; } .top { gap: 6px; } }
@@ -88,21 +88,14 @@ canvas { display: block; width: 100%; height: 100%; }
 .mission.done .ck { background: var(--tide); border-color: var(--tide); color: var(--space); font-weight: 700; }
 .mission.done span { color: var(--muted); text-decoration: line-through; }
 .mission .rw { font-family: var(--f-display); color: var(--gold); font-size: .8rem; }
-.skins { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; }
-.skin { display: grid; justify-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 10px; border: 1px solid var(--rule); background: rgba(12,17,42,.7); color: var(--ink); cursor: pointer; font: inherit; }
-.skin .ship { width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 20px solid var(--c); filter: drop-shadow(0 0 6px var(--c)); }
-.skin small { font-family: var(--f-display); font-size: .66rem; letter-spacing: .04em; white-space: nowrap; }
-.skin.locked .ship { opacity: .3; }
-.skin.locked small { color: var(--gold); }
-.skin.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
-.skin:focus-visible, .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .big { font-family: var(--f-display); font-weight: 700; font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold); }
 .verdict { font-family: var(--f-display); font-weight: 700; font-size: 1.05rem; }
 .verdict.win { color: var(--tide); } .verdict.lose { color: var(--ember); }
 .stats { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 16px; justify-content: center; font-variant-numeric: tabular-nums; }
 .stats div { display: grid; } .stats b { font-family: var(--f-display); font-size: 1.15rem; } .stats span { font-size: .7rem; color: var(--muted); }
 .earn { font-family: var(--f-display); color: var(--gold); font-weight: 700; }
-/* v50: Fresh Fuel line under the coins earned */
+/* Fresh Fuel line under the coins earned */
 .fuel { flex: none; font-family: var(--f-display); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; color: var(--tide); border: 1px solid rgba(79,224,207,.5); border-radius: 99px; padding: 3px 10px; }
 .bar { height: 6px; border-radius: 99px; background: rgba(39,48,97,.8); overflow: hidden; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ember), var(--gold)); border-radius: 99px; }
@@ -134,15 +127,7 @@ pre.share { position: absolute; left: -9999px; }
 .whead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .whead h3 { margin: 0; font-family: var(--f-display); font-size: 1.15rem; color: var(--wc); }
 .whead span { font-size: .78rem; color: var(--muted); }
-.lgrid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; }
-.lt { aspect-ratio: 1; max-width: 100%; border-radius: 12px; border: 1px solid var(--rule); background: rgba(12,17,42,.8); color: var(--ink); font: inherit; cursor: pointer; display: grid; place-items: center; align-content: center; gap: 2px; padding: 0; }
-.lt b { font-family: var(--f-display); font-size: 1.15rem; line-height: 1; }
-.lt .ls { font-size: .62rem; letter-spacing: 1px; color: rgba(141,147,191,.45); }
-.lt .ls i { font-style: normal; color: var(--gold); }
-.lt.next { border-color: var(--wc); box-shadow: 0 0 12px -2px var(--wc); }
-.lt.boss { background: rgba(39,48,97,.55); }
-.lt:disabled { opacity: .35; cursor: default; }
-.lt:focus-visible, .wtab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wtab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .brief { border: 1px solid var(--wc); border-radius: 14px; padding: 12px; display: grid; gap: 8px; background: rgba(12,17,42,.85); }
 .brief h3 { margin: 0; font-family: var(--f-display); font-size: 1.2rem; }
 .brief .goal { font-size: 1rem; font-weight: 700; }
@@ -158,8 +143,6 @@ pre.share { position: absolute; left: -9999px; }
 @keyframes starpop { from { transform: scale(.2) rotate(-40deg); opacity: 0; } }
 .lvup { font-family: var(--f-display); font-weight: 700; color: var(--tide); letter-spacing: .04em; }
 
-.lt { position: relative; overflow: hidden; }
-.lt .nm { position: absolute; inset: auto 0 0 0; font-size: .5rem; letter-spacing: .02em; color: rgba(238,240,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px 3px; }
 .prev { width: 100%; max-width: 100%; aspect-ratio: 12 / 5; border-radius: 10px; display: block; border: 1px solid var(--rule); }
 .tname { font-family: var(--f-display); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--wc); }
 .news { width: 100%; max-width: 300px; text-align: left; border: 1px solid var(--rule); border-radius: 12px; background: rgba(12,17,42,.7); }
@@ -184,8 +167,7 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .card h3 { margin: 0; font-family: var(--f-display); font-size: 1rem; letter-spacing: .03em; }
 .card p { margin: 1px 0 5px; font-size: .76rem; color: var(--muted); }
 .card .meta { min-width: 0; }
-.shipico { justify-self: center; width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-bottom: 24px solid var(--c); filter: drop-shadow(0 0 7px var(--c)); }
-.card.locked .shipico, .card.locked .shipimg { opacity: .35; }
+.card.locked .shipimg { opacity: .35; }
 .shipimg { width: 44px; height: 44px; max-width: 100%; justify-self: center; }
 .upico { justify-self: center; font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(39,48,97,.6); color: var(--c); }
 .trailico { justify-self: center; width: 38px; height: 10px; border-radius: 99px; background: var(--c); border: 1px solid var(--rule); }
@@ -200,24 +182,18 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .buy.eq { background: transparent; color: var(--gold); padding-inline: 4px; }
 .buy.poor { background: rgba(255,204,77,.25); color: var(--ink); }
 .buy:focus-visible, .tab:focus-visible, button.card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-
-/* sats wallet */
-.chip.sats { cursor: pointer; font: inherit; color: var(--ink); }
-.chip.sats b { color: #f7931a; }
-.wallet { justify-content: flex-start; align-items: stretch; text-align: left; gap: 12px; }
-.demo { font-family: var(--f-display); font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--space); background: #f7931a; padding: 3px 8px; border-radius: 6px; align-self: flex-start; }
-.wbig { font-family: var(--f-display); font-weight: 700; font-size: 3rem; line-height: 1; color: #f7931a; font-variant-numeric: tabular-nums; }
-.wbig small { font-size: 1rem; color: var(--muted); margin-left: 6px; }
-.wrow { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; padding: 8px 0; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
-.wrow span { color: var(--muted); }
-.wsteps { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; font-size: .84rem; color: var(--ink); }
-.notice { font-size: .84rem; border: 1px dashed #f7931a; border-radius: 10px; padding: 10px; color: var(--ink); }
+.notice { font-size: .84rem; border: 1px dashed var(--gold); border-radius: 10px; padding: 10px; color: var(--ink); }
 .tagin { font-family: var(--f-display); font-size: 1rem; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--rule); background: rgba(7,10,26,.8); color: var(--ink); }
 .tagin:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .btn:disabled { opacity: .4; cursor: default; animation: none; }
 .foot { font-size: .72rem; color: var(--muted); max-width: 420px; text-align: center; }
+/* tablets (iPad): the whole phone-sized stage scales up as one picture, and the world's own sky fills the space around it */
+#backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; filter: blur(5px) brightness(.6) saturate(1.15); }
+body.tablet { background: transparent; }
+body.tablet .top, body.tablet .foot { zoom: var(--k, 1); }
+body.tablet .stage { transform-origin: 50% 0; box-shadow: 0 0 0 1px rgba(7,10,26,.6), 0 18px 60px rgba(0,0,0,.55); }
 /* first-run tips */
-/* v29 (audit, first 10 minutes): tips sit just under the HUD, out of the lane where meteors come in */
+/* tips sit just under the HUD, out of the lane where meteors come in */
 .tip { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); width: min(86%, 290px); box-sizing: border-box; pointer-events: none;
   padding: 9px 14px 11px; border-radius: 14px; border: 1px solid var(--tide); background: rgba(7,10,26,.82); text-align: center;
   font-size: .9rem; line-height: 1.35; color: var(--ink); animation: drop .3s ease-out; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
@@ -226,7 +202,7 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .tip.ok { border-color: var(--gold); }
 .tip.ok .step { color: var(--gold); }
 .stage.tipping .toast { top: calc(10% + 84px); }
-/* v32 (mission plan 1): radio comms. A crew portrait and a typed line; big for briefings, compact during runs */
+/* radio comms. A crew portrait and a typed line; big for briefings, compact during runs */
 .radio { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); width: min(92%, 340px); box-sizing: border-box;
   display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; text-align: left;
   padding: 8px 12px 8px 8px; border-radius: 12px; border: 1px solid var(--cc, var(--tide)); background: rgba(7,10,26,.9);
@@ -243,16 +219,16 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .radio.mini .who small { display: none; }
 @keyframes radioin { from { transform: translate(-50%, -16px); opacity: 0; } }
 .stage.radioing .toast { top: calc(8.5% + 64px); }
-/* v33: debrief card on the results screen: a crew face and one line */
+/* debrief card on the results screen: a crew face and one line */
 .debrief { width: 100%; max-width: 300px; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: center; text-align: left;
   padding: 8px 12px 8px 8px; border-radius: 12px; border: 1px solid var(--cc); background: rgba(7,10,26,.7); }
 .debrief canvas { width: 48px; height: 48px; border-radius: 8px; display: block; }
 .debrief .who { font-family: var(--f-display); font-weight: 700; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cc); }
 .debrief .say { font-size: 15px; line-height: 1.3; color: var(--ink); }
-/* v34 (mission plan 3): after a husk breaks, the results screen glows with the light you brought back */
+/* after a husk breaks, the results screen glows with the light you brought back */
 .overlay.lit { background: radial-gradient(circle at 50% 22%, rgba(79,224,207,.24), rgba(12,17,42,.82) 58%, rgba(7,10,26,.95)); }
 .litline { font-family: var(--f-display); font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--tide); }
-/* v35 (mission plan 4): the beacon map. Each world is a sector; each mission a beacon on a glowing path, mission 1 at the bottom */
+/* the beacon map. Each world is a sector; each mission a beacon on a glowing path, mission 1 at the bottom */
 .bmap { position: relative; flex: none; border-radius: 18px; overflow: hidden; border: 1px solid var(--rule); background: var(--space); }
 .bmap .bg { position: absolute; inset: 0; filter: saturate(var(--sat, 1)) brightness(var(--lum, 1)); }
 .bmap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -280,7 +256,7 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 @keyframes blit { from { filter: saturate(.25) brightness(.7); } }
 .skipbrief { position: absolute; left: 50%; top: 52%; transform: translateX(-50%); min-height: 44px; }
 .tapnext { position: absolute; left: 0; right: 0; top: calc(52% - 26px); text-align: center; font-family: var(--f-display); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
-/* v36 (fun plan 3): results screen extras. A gold NEW BEST stamp, a "so close" bar, and one next-goal line */
+/* results screen extras. A gold NEW BEST stamp, a "so close" bar, and one next-goal line */
 .stamp { font-family: var(--f-display); font-weight: 700; font-size: 20px; letter-spacing: .14em; color: var(--gold); border: 3px solid var(--gold); border-radius: 8px;
   padding: 4px 14px; margin-top: 6px; transform: rotate(-6deg); box-shadow: 0 0 18px -4px rgba(255,204,77,.8), inset 0 0 10px rgba(255,204,77,.25); animation: stampin .5s cubic-bezier(.2,1.5,.4,1) both; }
 .stamp.calm { animation: none; }
@@ -294,7 +270,7 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .nextgoal small { font-family: var(--f-display); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--tide); flex: none; }
 .nextgoal .bar { height: 4px; }
 .nextgoal .bar i { background: linear-gradient(90deg, var(--tide), #8ca0ff); }
-/* v37 (fun plan 1): challenge links. A name box + share button on results, and the challenge card */
+/* challenge links. A name box + share button on results, and the challenge card */
 .chalbox { width: 100%; max-width: 300px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; align-items: center; }
 .chalbox .tagin { font-size: 15px; padding: 9px 10px; min-width: 0; width: 100%; box-sizing: border-box; }
 .chalbox .btn.alt { white-space: nowrap; }
@@ -304,7 +280,7 @@ button.card { width: 100%; text-align: left; font: inherit; color: inherit; curs
 .chalcard .shipimg { width: 56px; height: 56px; }
 .chalcard .quick { color: var(--ink); font-size: 17px; max-width: 26ch; }
 .chalcard .quick b.g { color: var(--gold); }
-/* v46 (mission plan 6): the ending. The Heart is reborn, the sectors light up, and the credits roll over the beacon map */
+/* the ending. The Heart is reborn, the sectors light up, and the credits roll over the beacon map */
 .ending { padding: 0; gap: 0; justify-content: flex-start; overflow: hidden; background: #04050d; }
 .endroll { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
 .endmap { position: absolute; left: 12px; right: 12px; top: 0; opacity: .38; pointer-events: none; }
@@ -357,6 +333,7 @@ button.lk { cursor: pointer; }
 .checkout { border: 1px solid var(--gold); border-radius: 14px; padding: 12px; display: grid; gap: 6px; background: rgba(12,17,42,.92); }
 .checkout p { margin: 0; font-size: .84rem; color: var(--muted); }
 .fine { font-size: .74rem; color: var(--muted); margin: 0; }
+.fine a { color: var(--tide); display: inline-block; padding: 10px 0; font-size: .85rem; }
 .shop .tabs { grid-template-columns: repeat(var(--tabs, 4), minmax(0,1fr)); }
 .lk .two { display: flex; gap: 4px; width: 100%; }
 .lk .two .buy { flex: 1; text-align: center; padding-inline: 4px; }
@@ -389,6 +366,7 @@ button.lk { cursor: pointer; }
   </div>
 </div>
 
+<canvas id="backdrop" aria-hidden="true" hidden></canvas>
 <div class="stage" id="stage">
   <canvas id="cv" aria-label="Game screen"></canvas>
   <div class="overlay" id="start"></div>
@@ -479,10 +457,10 @@ button.lk { cursor: pointer; }
     return setFlares(world, DAILY_FLARES);
   }
 
-  /* ---------- Solar flares (v24): the sun flares for a few seconds and fires vertical heat beams down the screen.
+  /* ---------- Solar flares: the sun flares for a few seconds and fires vertical heat beams down the screen.
      Each beam is marked for a full second (BEAM_WARN) before it burns (BEAM_FIRE). Own rng, so the course is unchanged. ---------- */
   const FLARE_LEN = TPS * 6, BEAM_WARN = 60, BEAM_FIRE = 30, BEAM_HW = 26, BEAM_EVERY = 55;
-  /* v27: first flare at 48 s, so it ends before the first Mothership warning */
+  /* first flare at 48 s, so it ends before the first Mothership warning */
   const DAILY_FLARES = [48, 132, 177].map(s => TPS * s);
   /** Replace a world's solar flares. starts: ticks. Flares that overlap a boss or a black hole are dropped. */
   function setFlares(world, starts) {
@@ -517,10 +495,10 @@ button.lk { cursor: pointer; }
     return out;
   }
 
-  /* ---------- Black holes (v22): a gravity well opens between events. It bends the paths of everything falling
+  /* ---------- Black holes: a gravity well opens between events. It bends the paths of everything falling
      past it, swallows what drifts into its core, tugs on the ship, and its core hurts. Own rng, so the course is unchanged. ---------- */
   const WELL_LEN = TPS * 7, WELL_RAMP = 60, WELL_CORE = 20, WELL_PULL = 3.4, WELL_RANGE = 300, WELL_BEND = 0.55, WELL_SIG = 150;
-  /* v27: 77 s and 152 s moved to 88 s and 186 s so they no longer fall inside a Mothership fight and get dropped */
+  /* clear of both Mothership fights, so none are dropped */
   const DAILY_WELLS = [27, 88, 186, 229].map(s => TPS * s);
   /** Replace a world's black holes. starts: ticks. Wells that overlap a boss are dropped. */
   function setWells(world, starts) {
@@ -572,7 +550,7 @@ button.lk { cursor: pointer; }
   /* ---------- Mothership boss: slow, readable bullet patterns fixed by the seed (own rng, so the course itself is unchanged).
      While a boss is on screen (plus a short warning before it), normal meteors, stars and events are held back. ---------- */
   const BOSS_WARN = 150, BOSS_ENTER = 100, BOSS_LEAVE = 60, BOSS_HP = 5;
-  /* v27 (audit #1): the first Mothership arrives at 1:00 so most players actually meet it; the tougher one at 2:30 */
+  /* the first Mothership arrives at 1:00 so most players actually meet it; the tougher one at 2:30 */
   const DAILY_BOSSES = [{ t0: TPS * 60, dur: TPS * 22, lvl: 0 }, { t0: TPS * 150, dur: TPS * 22, lvl: 2 }];
   function bossPos(b, t) {
     const k = t - b.t0;
@@ -689,10 +667,10 @@ button.lk { cursor: pointer; }
       bossHp: [], bossKill: [], bossHurt: [], cores: new Set(), coreCount: 0, bossesDown: 0, wells: 0, flares: 0, siphons: 0,
       fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0 };
   }
-  /* Ship abilities (v25). siphon: every SIPHON_EVERY stars restores a shield. phase: hits leave you phased twice as long, close calls pay double. */
+  /* Ship abilities. siphon: every SIPHON_EVERY stars restores a shield. phase: hits leave you phased twice as long, close calls pay double. */
   const SIPHON_EVERY = 15;
   const invFor = r => r.cfg.ability === "phase" ? 150 : 75;
-  /* Fever (v36, fun plan 2): reaching ×5 starts Fever. Stars pay ×2 on top of the multiplier for 6 s, or 8 s if it starts
+  /* Fever: reaching ×5 starts Fever. Stars pay ×2 on top of the multiplier for 6 s, or 8 s if it starts
      during an event (shower, gates, star rain, comets, black hole, solar flare or Mothership). A hit ends it at once; it can
      only start again after the multiplier drops below ×5 and climbs back. Ticks only, so replays stay exact. */
   const FEVER_T = TPS * 6, FEVER_EVENT_T = TPS * 8;
@@ -705,7 +683,7 @@ button.lk { cursor: pointer; }
   }
   function endFever(r, ev) { if (r.fever > 0) { r.fever = 0; ev.push({ type: "feverEnd", hit: true, pts: r.feverPts }); } }
 
-  /* ---------- Escort (v38, mission plan 5): a slow Light Ship drifts on a fixed path above you. Rocks that reach it cost it
+  /* ---------- Escort: a slow Light Ship drifts on a fixed path above you. Rocks that reach it cost it
      one of its 3 hit points (3 and it turns back, ending the run). While you fly inside its link ring, your shields join:
      any rock you touch is blocked (smashed, +20 × combo) instead of hurting you. Ticks only, so replays stay exact. ---------- */
   const ESC_Y = 440, ESC_R = 16, ESC_LINK = 84;
@@ -715,7 +693,7 @@ button.lk { cursor: pointer; }
     return { x: W / 2 + Math.sin(t * 0.0125) * 104 + Math.sin(t * 0.031 + 1) * 22, y: ESC_Y + Math.sin(t * 0.021) * 18 };
   }
 
-  /* ---------- Rescue (v39, mission plan 5): escape pods drift down fixed, marked paths. Touch one to catch it (+150).
+  /* ---------- Rescue: escape pods drift down fixed, marked paths. Touch one to catch it (+150).
      Above the safe line a pod is shielded. Below it, a rock that reaches an uncaught pod bumps it away (lost, never hurt),
      and a pod that falls off the bottom drifts off too. Own rng, so the course is unchanged. Ticks only, so replays stay exact. ---------- */
   const POD_R = 12, POD_VY = 1.6, POD_SAFE_Y = 170, POD_PTS = 150;
@@ -730,7 +708,7 @@ button.lk { cursor: pointer; }
     return { x: Math.max(POD_R + 4, Math.min(W - POD_R - 4, p.x + Math.sin(k * p.f + p.ph) * p.sway)), y: -POD_R + POD_VY * k };
   }
 
-  /* ---------- Blackout (v40, mission plan 5): the Silence kills the lights from tick `from` to `until`. Only a lamp around
+  /* ---------- Blackout: the Silence kills the lights from tick `from` to `until`. Only a lamp around
      your ship stays lit. Every star caught in the dark feeds the lamp one step (up to LAMP_MAX), so it shines farther.
      Hits never dim it. The course itself is unchanged. Ticks only, so replays stay exact. ---------- */
   const LAMP_R0 = 120, LAMP_STEP = 10, LAMP_MAX = 5, DARK_RAMP = 40;
@@ -741,7 +719,7 @@ button.lk { cursor: pointer; }
     return Math.max(0, Math.min(1, (t - b.from) / DARK_RAMP, (b.until - t) / DARK_RAMP));
   }
 
-  /* ---------- Heist (v42, mission plan 5): the Silence's searchlight sweeps the lower sky on a fixed path. Core fragments
+  /* ---------- Heist: the Silence's searchlight sweeps the lower sky on a fixed path. Core fragments
      drift down marked paths; touch one to steal it (+100). Fly into the red light once it's lit and you're spotted: it costs
      one shield, never the last one, so being seen never ends the run. Own rng, so the course is unchanged. Ticks only. ---------- */
   const HEIST_R = 56, LIGHT_WARM = 60, FRAG_R = 11, FRAG_VY = 1.7, FRAG_PTS = 100;
@@ -764,7 +742,7 @@ button.lk { cursor: pointer; }
     return { x: Math.max(FRAG_R + 4, Math.min(W - FRAG_R - 4, f.x + Math.sin(k * f.f + f.ph) * f.sway)), y: -FRAG_R + FRAG_VY * k };
   }
 
-  /* v43: one star catch (a course star or a beacon light mote). Combo, Fever, lamp and Siphon all work the same for both. */
+  /* one star catch (a course star or a beacon light mote). Combo, Fever, lamp and Siphon all work the same for both. */
   function catchStar(world, r, ev, x, y, gold, mote) {
     r.stars++; r.combo++;
     r.mult = Math.min(5, 1 + Math.floor(r.combo / 3)); r.maxMult = Math.max(r.maxMult, r.mult);
@@ -786,7 +764,7 @@ button.lk { cursor: pointer; }
     }
   }
 
-  /* ---------- Light the Beacon (v43, mission plan 5): golden light streams snake down the sky. Every mote you touch counts
+  /* ---------- Light the Beacon: golden light streams snake down the sky. Every mote you touch counts
      as a star (combo, Fever and all). Catch `goal` stars in one run and the beacon lights (+300). Own rng, so the course is
      unchanged. Ticks only, so replays stay exact. ---------- */
   const MOTE_R = 8, MOTE_VY = 2.6, MOTE_GAP = 12, MOTE_N = 5, BEACON_PTS = 300;
@@ -805,7 +783,7 @@ button.lk { cursor: pointer; }
     return { x: m.x + Math.sin(k * m.f + m.ph) * m.sway, y: -MOTE_R + MOTE_VY * k };
   }
 
-  /* ---------- Crew wingmen (v46, mission plan 6: the finale "Dawn"): Kestrel, Nova and Vega fly fixed paths beside you.
+  /* ---------- Crew wingmen: Kestrel, Nova and Vega fly fixed paths beside you.
      Every CREW_EVERY ticks (staggered) each one blasts the lowest rock in its own lane above it (+10). They never touch
      stars, cores or boss bullets, and never block you. The course itself is unchanged. Ticks only, so replays stay exact. ---------- */
   const CREW_N = 3, CREW_EVERY = 75, CREW_LANE = 30, CREW_PTS = 10, CREW_TOP = 80;
@@ -1076,7 +1054,7 @@ button.lk { cursor: pointer; }
     }
     return best;
   }
-  /* v41 (mission plan 5): Race the Rival. Kestrel flies the same bot with her own seed and a few more lapses in focus,
+  /* Race the Rival. Kestrel flies the same bot with her own seed and a few more lapses in focus,
      so a good run beats her. Defaults keep the daily ghost exactly as before. */
   function recordGhost(world, opt) {
     const tag = opt && opt.tag || ":ghost", slip = opt && opt.slip != null ? opt.slip : 0.02;
@@ -1099,8 +1077,7 @@ button.lk { cursor: pointer; }
   /** A rival's score at tick t (her last score if she went down earlier). */
   function rivalScore(g, t) { return g.scores[Math.max(0, Math.min(t, g.scores.length - 1))]; }
 
-  /* Three daily missions, the same for everyone that day.
-     v28 (audit #2): sizes tuned to where players actually get to (survival, score and close calls came down). */
+  /* Three daily missions, the same for everyone that day, sized to where players actually get to. */
   const MISSION_POOL = [
     { id: "stars", make: n => ({ text: `Grab ${n} stars in one run`, goal: n, of: r => r.stars }), sizes: [15, 25, 35] },
     { id: "combo", make: n => ({ text: `Reach a ×${n} combo`, goal: n, of: r => r.maxMult }), sizes: [3, 4, 5] },
@@ -1110,7 +1087,7 @@ button.lk { cursor: pointer; }
     { id: "gates", make: n => ({ text: `Fly through ${n} gates in one run`, goal: n, of: r => r.gates }), sizes: [2, 3, 4] },
     { id: "score", make: n => ({ text: `Score ${n.toLocaleString()} points`, goal: n, of: r => r.score }), sizes: [600, 1200, 2000] }
   ];
-  /* v26: a gates event holds 4 gates, so a gates mission is only offered when the daily course has a gates event
+  /* a gates event holds 4 gates, so a gates mission is only offered when the daily course has a gates event
      that starts before 60 s and isn't hidden by the Mothership. Uses the same first rng draws as makeWorld's event shuffle. */
   const GATES_BY = TPS * 60;
   function firstGatesAt(seed) {
@@ -1134,7 +1111,7 @@ button.lk { cursor: pointer; }
     return out;
   }
 
-  /* v49 (economy change 1): ship prices Ember 100, Aurora 250, Halo 500, Nebula 650, Void 1,000, Phantom 1,400. Price data only */
+  /* ship prices Ember 100, Aurora 250, Halo 500, Nebula 650, Void 1,000, Phantom 1,400. Price data only */
   const SKINS = [
     { id: "comet", name: "Comet", cost: 0, body: "#ffcc4d", flame: "#ff7a3d", speed: 14, hit: 13, lives: 3, desc: "Balanced all-rounder" },
     { id: "ember", name: "Ember", cost: 100, body: "#ff6b4a", flame: "#ffd166", speed: 17, hit: 13, lives: 3, desc: "Fastest ship in the fleet" },
@@ -1184,22 +1161,13 @@ button.lk { cursor: pointer; }
   const cv = $("#cv"), ctx = cv.getContext("2d"), stage = $("#stage");
   const { W, H, SHIP_Y, SHIP_R, TPS, SKINS } = CR;
   const day = Math.max(1, CR.dayNumber(new Date()));
-  /* CHANGELOG: newest first. Each improvement round adds one entry; this is also the record of what's been done. */
+  /* CHANGELOG: newest first, newest 3 only (older ones live in docs/CHANGELOG.md) */
   const CHANGELOG = [
-    { v: 59, date: "2026-11-27", notes: ["Phone apps: the Android back button now pauses a run, closes menus and steps back one screen, instead of quitting the game", "Phone apps: vibration on hits, cores and trophies now uses your phone's own haptics, including on iPhone", "Phone apps no longer show web-only keyboard tips"] },
-    { v: 58, date: "2026-11-25", notes: ["Getting ready for Google Play and the App Store: the phone apps only offer real store purchases, never a test checkout", "Challenge links sent from the phone apps open for your friends in any browser"] },
-    { v: 57, date: "2026-11-24", notes: ["Smoother runs on phones: meteors, power-ups and boss cores now glow with light made once, instead of redrawn every frame", "Themed hazards keep their neon halo and trails, and cost your phone much less to draw"] },
-    { v: 56, date: "2026-11-23", notes: ["Sound comes back after a phone call, Siri or switching apps on iPhone: just tap the screen", "The 3D ship returns after your phone switches apps, instead of staying flat for the rest of the session", "Game sounds now mix with your own music and follow the iPhone silent switch"] },
-    { v: 55, date: "2026-11-22", notes: ["Smoother on phones: the game draws at a sharp 2x detail instead of 3x, so busy moments stay fluid", "Slower phones tune themselves: if a run's first seconds stutter, detail steps down a notch for that session. Your Graphics setting stays as you chose", "The Shop, Hangar, Levels, Settings and Trophies screens now use much less battery"] },
-    { v: 54, date: "2026-11-21", notes: ["Sturdier game: if something goes wrong mid-run, the game keeps going instead of freezing", "If a run really can't go on, it ends kindly and your coins, stars and progress are saved", "New in Settings: Copy error report. It only shows up after a problem, to help get it fixed"] },
-    { v: 53, date: "2026-11-20", notes: ["Sparks, explosions and engine trails now glow with real light instead of flat specks", "Stars shine with a soft bloom, and phones draw them faster than before", "The camera leans gently as you bank, so the sky swings with your turns", "Boss entrances shake and swoop the view as the husk arrives. Calm effects keeps it all still"] },
-    { v: 52, date: "2026-11-19", notes: ["Meteors are now real 3D rocks drawn by your phone's graphics chip: lumpy shapes, deep craters and gritty surfaces", "They tumble more smoothly as they fall, and the underside glows hot from the entry fire", "Rocks are a bit brighter with a warm rim of light, so they stand out on every world", "Phones without 3D support keep the classic rocks"] },
-    { v: 51, date: "2026-11-18", notes: ["Your ship got a real 3D upgrade: it's now drawn by your phone's graphics chip, with shiny metal, a glass canopy and a cool rim of light", "Light glides across the hull as you bank into turns, and the canopy catches the sky", "Every ship and paint gets the new look, in runs, briefings and the Hangar", "Low graphics, and phones without 3D support, keep the classic look"] },
-    { v: 50, date: "2026-11-17", notes: ["Runs now pay coins for time flown too: 1 extra coin for every 15 seconds, on top of your stars", "Fresh Fuel: your first 5 runs each day pay double coins", "Runs pay up to 500 coins a day; missions, XP and trophies always count. It refills tomorrow"] },
-    { v: 49, date: "2026-11-16", notes: ["Pilot rank reworked: XP now comes from time flown, stars and missions, so every run counts, not just big scores", "Early ranks come quicker, later ones take longer, and new titles wait past Legend: Legend II to V", "Ships, trails and upgrade levels now open step by step as you rank up, and each rank-up pays more coins", "You keep your rank and everything you own. The Hangar shows what each rank unlocks"] },
-    { v: 48, date: "2026-11-15", notes: ["Fixed: Read lines aloud now speaks on iPhone and Android", "New Radio check button in Settings, with tips if your phone stays quiet", "The music softens while the crew is talking"] },
+    { v: 65, date: "2026-12-05", notes: ["Ready for real store billing: the Store tab gets a Restore purchases button, so packs you bought come back on a new phone", "Prices show in your own currency once the store apps take real payments. On the website nothing changes"] },
+    { v: 64, date: "2026-12-04", notes: ["New in Settings: Transfer progress. Copy a save code on one phone and enter it on another, or in the Meteor Pilot app, to bring your coins, ships, stars and story with you", "Before a code replaces anything, the game keeps a copy of this device's progress"] },
+    { v: 63, date: "2026-12-03", notes: ["Made for iPad: the game now fills the screen on tablets, with sharp, bigger art and text, and your world's sky glows around the edges", "Phones look and play exactly the same"] },
   ];
-  const DAILY = CR.missions(day); /* v33: the day's three missions (MISSIONS is now the story campaign table) */
+  const DAILY = CR.missions(day); /* the day's three missions */
   /* ---------- LEVELS + PILOT RANK (app-side; uses window.CR but never changes it) ---------- */
   function makeLevels(CR) {
     const TPS = CR.TPS;
@@ -1229,18 +1197,18 @@ button.lk { cursor: pointer; }
       heist: { text: L => `Steal ${L.goal} of ${L.fragN} core fragments`, of: r => r.frags },
       beacon: { text: L => `Light the beacon: catch ${L.goal} stars`, of: r => r.stars }
     };
-    /* v38 (mission plan 5): escort missions. Level 16 is the first; more mission types join the cycle as they arrive */
+    /* escort missions. Level 16 is the first; more mission types join the cycle as they arrive */
     const SPECIAL = { 13: "rescue", 14: "race", 16: "escort", 18: "blackout", 23: "heist", 27: "beacon" };
-    /* v40 blackout: the lights go out 3 s in and stay out until the finish */
+    /* blackout: the lights go out 3 s in and stay out until the finish */
     const DARK_FROM = 3;
-    /* v39 rescue: 4 escape pods, spread so the last one reaches you before the finish */
+    /* rescue: 4 escape pods, spread so the last one reaches you before the finish */
     const POD_N = 4, RESCUE_GOAL = 3;
     const podStarts = dur => Array.from({ length: POD_N }, (_, k) => Math.round((3 + k * (dur - 11) / (POD_N - 1)) * TPS));
-    /* v42 heist: 6 core fragments, steal 4. The searchlight switches on 2 s in (it can spot you from 3 s) */
+    /* heist: 6 core fragments, steal 4. The searchlight switches on 2 s in (it can spot you from 3 s) */
     const FRAG_N = 6, HEIST_GOAL = 4, LIGHT_FROM = 2;
     const fragStarts = dur => Array.from({ length: FRAG_N }, (_, k) => Math.round((3 + k * (dur - 10) / (FRAG_N - 1)) * TPS));
     const heistSpec = durT => ({ from: LIGHT_FROM * TPS, until: durT, frags: fragStarts(durT / TPS) });
-    /* v43 beacon: a light stream every 1.75 s from 2 s until 5 s before the finish; 50 stars lights it. 3rd star: lit with 10 s to spare */
+    /* beacon: a light stream every 1.75 s from 2 s until 5 s before the finish; 50 stars lights it. 3rd star: lit with 10 s to spare */
     const BEACON_GOAL = 50, BEACON_SPARE = 10;
     const beaconSpec = durT => ({ goal: BEACON_GOAL, from: 2 * TPS, until: durT - 5 * TPS, every: 105 });
 
@@ -1248,30 +1216,30 @@ button.lk { cursor: pointer; }
       for (let k = 0; k < 200; k++) {
         const seed = `lvl-${n}-${k}`, world = CR.makeWorld(seed);
         if (n <= 10) CR.setWells(world, []);
-        /* v39 rescue: only a course where the ghost bot (who never leaves the bottom row) still saves enough pods and finishes */
+        /* rescue: only a course where the ghost bot (who never leaves the bottom row) still saves enough pods and finishes */
         if (type === "rescue") {
           CR.setBosses(world, []); CR.setWells(world, []); CR.setFlares(world, []); CR.setRescue(world, podStarts(durT / TPS));
           const g = CR.recordGhost(world);
           if (k < 60 && (g.pods < RESCUE_GOAL || g.t < durT)) continue;
         }
-        /* v40 blackout: only a course the ghost bot (who ignores the dark) flies all the way through */
+        /* blackout: only a course the ghost bot (who ignores the dark) flies all the way through */
         if (type === "blackout" && k < 60) {
           CR.setBosses(world, []); CR.setWells(world, []); CR.setFlares(world, []);
           if (CR.recordGhost(world).t < durT) continue;
         }
-        /* v41 race: a course where Kestrel flies to the finish and the ghost bot (a steady pilot) still beats her */
+        /* race: a course where Kestrel flies to the finish and the ghost bot (a steady pilot) still beats her */
         if (type === "race" && k < 60) {
           CR.setBosses(world, []);
           const kr = CR.recordRival(world), gb = CR.recordGhost(world);
           if (kr.t < durT || gb.t < durT || CR.rivalScore(gb, durT) <= CR.rivalScore(kr, durT)) continue;
         }
-        /* v42 heist: a course where the ghost bot (who keeps out of the light) steals enough fragments and finishes */
+        /* heist: a course where the ghost bot (who keeps out of the light) steals enough fragments and finishes */
         if (type === "heist" && k < 60) {
           CR.setBosses(world, []); CR.setWells(world, []); CR.setFlares(world, []); CR.setHeist(world, heistSpec(durT));
           const g = CR.recordGhost(world);
           if (g.frags < HEIST_GOAL || g.t < durT) continue;
         }
-        /* v43 beacon: a course where the ghost bot (who only drifts toward the streams) lights the beacon and finishes */
+        /* beacon: a course where the ghost bot (who only drifts toward the streams) lights the beacon and finishes */
         if (type === "beacon" && k < 60) {
           CR.setBosses(world, []); CR.setWells(world, []); CR.setFlares(world, [14 * TPS]); CR.setBeacon(world, beaconSpec(durT));
           const g = CR.recordGhost(world);
@@ -1299,7 +1267,7 @@ button.lk { cursor: pointer; }
       const { seed, world } = pickSeed(n, type, durT);
       /* Finales end with a Mothership boss; tougher in later worlds. */
       if (type === "finale") CR.setBosses(world, [{ t0: durT - 22 * TPS, dur: 20 * TPS, lvl: w }]);
-      else CR.setBosses(world, []); /* v27: the daily Mothership now comes at 1:00, so plain levels clear it out */
+      else CR.setBosses(world, []); /* the daily Mothership now comes at 1:00, so plain levels clear it out */
       /* Black holes start in the second world; Neon Belt stays a gentle introduction. */
       if (w === 0) CR.setWells(world, []);
       /* Solar flares start in the third world, early in the run, before the first black hole. */
@@ -1318,7 +1286,7 @@ button.lk { cursor: pointer; }
       /* beacon runs keep the flare (the light streams dodge around it) but no black hole */
       if (type === "beacon") CR.setWells(world, []);
       CR.setBeacon(world, type === "beacon" ? beaconSpec(durT) : null);
-      /* v46 the finale "Dawn": the whole crew flies with you and blasts rocks in their lanes */
+      /* the finale "Dawn": the whole crew flies with you and blasts rocks in their lanes */
       CR.setCrew(world, n === COUNT ? { from: 2 * TPS, until: durT } : null);
       const ghost = CR.recordGhost(world), rival = type === "race" ? CR.recordRival(world) : null;
       const starsAvail = world.items.filter(it => it.kind === "star" && it.t + 180 < durT && !CR.hiddenAt(world, it.t) && !world.swallow.has(it.id)).length;
@@ -1347,7 +1315,7 @@ button.lk { cursor: pointer; }
     function progress(L, r) {
       if (L.type === "survive" || L.type === "finale" || L.type === "escort" || L.type === "blackout") return { have: Math.min(r.t, L.durT), need: L.durT, met: r.t >= L.durT && !r.escLost };
       const have = GOALS[L.type].of(r);
-      /* v41 race: beat Kestrel's score, or reach the finish after she has gone down */
+      /* race: beat Kestrel's score, or reach the finish after she has gone down */
       if (L.type === "race") return { have, need: L.goal, met: have >= L.goal || (L.rival.t < L.durT && r.t >= L.durT) };
       return { have, need: L.goal, met: have >= L.goal };
     }
@@ -1358,7 +1326,7 @@ button.lk { cursor: pointer; }
       const checks = [
         { text: L.type === "survive" || L.type === "finale" || L.type === "blackout" ? "Reach the finish" : L.type === "escort" ? "Bring the Light Ship to the finish" : L.type === "race" ? "Beat Kestrel to the finish" : L.goalText + " and finish", ok: met },
         { text: `Score ${L.par.toLocaleString()}+`, ok: met && r.score >= L.par },
-        /* v28 (audit #3): a hit no longer costs the third star if you score well or win the shield back */
+        /* a hit no longer costs the third star if you score well or win the shield back */
         L.type === "escort" ? { text: `Light Ship unharmed, or score ${L.par3.toLocaleString()}+`, ok: met && (r.escHp >= 3 || r.score >= L.par3) }
           : L.type === "rescue" ? { text: `All ${L.podN} pods rescued, or score ${L.par3.toLocaleString()}+`, ok: met && (r.pods >= L.podN || r.score >= L.par3) }
           : L.type === "heist" ? { text: `Never spotted, or score ${L.par3.toLocaleString()}+`, ok: met && (r.spotted === 0 || r.score >= L.par3) }
@@ -1376,8 +1344,7 @@ button.lk { cursor: pointer; }
       return (n - 1) % 10 === 0 || (levels[n - 1] || 0) >= 1;
     }
 
-    /* Pilot rank: XP from every run.
-       v49 (economy change 1): XP comes from time flown, stars, missions and new level stars (never score), on a rising curve */
+    /* Pilot rank: XP from time flown, stars, missions and new level stars (never score), on a rising curve */
     const xpNeed = lv => 50 + 20 * lv + 6 * lv * lv;
     const RANKS = [[1, "Cadet"], [3, "Pilot"], [6, "Ace"], [10, "Captain"], [15, "Commander"], [20, "Legend"], [30, "Legend II"], [40, "Legend III"], [50, "Legend IV"], [60, "Legend V"]];
     const rankName = lv => RANKS.filter(r => lv >= r[0]).pop()[1];
@@ -1388,8 +1355,8 @@ button.lk { cursor: pointer; }
       return ups;
     }
     const runXP = (r, newLevelStars) => Math.min(400, 10 + Math.floor(r.t / TPS) + 2 * r.stars) + 25 * newLevelStars;
-    const levelUpCoins = lv => lv <= 20 ? 30 + 5 * lv : 100; /* v49: 40 at rank 2 up to 130 at rank 20, then 100 */
-    /* v49: daily missions pay XP too (+20 / +30 / +40 by tier, +30 for clearing all three) */
+    const levelUpCoins = lv => lv <= 20 ? 30 + 5 * lv : 100; /* 40 at rank 2 up to 130 at rank 20, then 100 */
+    /* daily missions pay XP too (+20 / +30 / +40 by tier, +30 for clearing all three) */
     const missionXP = tier => 20 + 10 * tier, ALL_XP = 30;
 
     return { WORLDS, COUNT, get, progress, rate, total, worldOpen, levelOpen, xpNeed, rankName, addXP, runXP, levelUpCoins, missionXP, ALL_XP, BEACON_SPARE };
@@ -1582,7 +1549,7 @@ button.lk { cursor: pointer; }
           ctx.lineTo(W, H * 0.7); ctx.closePath(); ctx.fill();
         }
       },
-      /* v28 (audit #4): the scenery black hole is a faint swirl with no black core, so it never looks like the real hazard */
+      /* the scenery black hole is a faint swirl with no black core, so it never looks like the real hazard */
       hole(ctx, t, th, k) {
         const cx = W * 0.5, cy = H * 0.27;
         const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 170);
@@ -1651,7 +1618,7 @@ button.lk { cursor: pointer; }
 
     const skyCache = new Map();
     const mix = (c1, c2, k) => { const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16), f = s => Math.round((a >> s & 255) * (1 - k) + (b >> s & 255) * k); return `rgb(${f(16)},${f(8)},${f(0)})`; };
-    /* warm: 0..1. v36 Fever warms the sky by swapping in a warmer cached sky gradient (4 steps), so it costs nothing extra per frame */
+    /* warm: 0..1. Fever warms the sky by swapping in a warmer cached sky gradient (4 steps), so it costs nothing extra per frame */
     function drawBackground(ctx, t, th, lite, warm) {
       const q = warm > 0 ? Math.ceil(Math.min(1, warm) * 4) / 4 : 0, key = th.sky + ":" + q;
       let bg = skyCache.get(key);
@@ -1731,13 +1698,10 @@ button.lk { cursor: pointer; }
   }
 
   const TH = makeThemes(CR.W, CR.H);
-  /* ---------- 3D METEORS (display only) ----------
-     Each asteroid is a textured sphere: a height + color map wrapped around it, craters cut in,
-     a lumpy silhouette, lit from the top left with a hot glow underneath. We pre-render
-     FRAMES rotation frames per variant once, then the game just picks a frame. */
+  /* ---------- 3D METEORS (display only): rotation frames are pre-rendered once per variant, so a meteor costs one drawImage ---------- */
   function makeMeteors() {
     const VARIANTS = 6, S = 128, TW = 256, TH = 128;
-    let FRAMES = 16; /* v52: 24 tumbling frames when the GPU builds the rocks */
+    let FRAMES = 16; /* 24 tumbling frames when the GPU builds the rocks */
     const PAL = [[0.62, 0.55, 0.5], [0.52, 0.47, 0.44], [0.66, 0.5, 0.4], [0.45, 0.45, 0.48], [0.58, 0.52, 0.46], [0.7, 0.6, 0.52]];
     const sprites = [];
     let built = 0;
@@ -1825,12 +1789,7 @@ button.lk { cursor: pointer; }
       sprites[v] = frames; built++;
       return built >= VARIANTS;
     }
-    /* ---------- GPU ROCKS (v52, mission plan 8 stage 3D-b) ----------
-       Each rock type is a real mesh: an icosphere pushed in and out by the same noise and craters as the texture above,
-       lit per pixel (diffuse, a little spec, a warm rim light, fine grain, a dark limb) with the entry heat glowing on
-       its underside. All tumbling frames of one rock type come from a single instanced draw into an atlas, then are cut
-       into the same sprite frames the game already uses, so a meteor still costs one drawImage a frame and sizes and hit
-       boxes stay exactly the same. The context is released afterwards. No WebGL or any error: the canvas rocks above. */
+    /* ---------- GPU ROCKS: each rock type is a lit mesh drawn once into sprite frames, so a meteor still costs one drawImage. Any WebGL problem: the canvas rocks above ---------- */
     const GFR = 24, CELL = 128, COLS = 6, ROWS = GFR / COLS;
     let gpu = false;
     function icosphere(n) {
@@ -1944,7 +1903,7 @@ gl_FragColor=vec4(min(c,vec3(1.0)),1.0);}`;
           gl.enableVertexAttribArray(at.N); gl.vertexAttribPointer(at.N, 3, gl.FLOAT, false, 28, 12);
           gl.enableVertexAttribArray(at.A); gl.vertexAttribPointer(at.A, 1, gl.FLOAT, false, 28, 24);
           gl.uniform1f(u.uTilt, 0.45 + v * 0.07); gl.uniform1f(u.uV, v);
-          /* art direction fix 1: rock bodies 25% brighter so they read on dark navy and maroon skies */
+          /* rock bodies 25% brighter so they read on dark navy and maroon skies */
           gl.uniform3f(u.uBase, PAL[v][0] * 1.25, PAL[v][1] * 1.25, PAL[v][2] * 1.25);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (inst) {
@@ -2110,11 +2069,7 @@ gl_FragColor=vec4(min(c,vec3(1.0)),1.0);}`;
       return [x, y * cp - z0 * sp, y * sp + z0 * cp];
     }
 
-    /* ---------- GPU HULL (v51, mission plan 8 stage 3D-a) ----------
-       A tiny in-house WebGL renderer: the same ship meshes, lit per pixel (diffuse, Blinn specular, a cool rim light,
-       mirror-like metal and a glass canopy that reflects a fake sky). Each look (model, paint, banking step, size) is
-       rendered once into a small cached image, so a frame costs one drawImage per ship. Flames, nozzle glow and nav
-       lights stay on the 2D canvas. No WebGL, a lost context or Low graphics: the faceted canvas hull above is used. */
+    /* ---------- GPU HULL: each look (model, paint, bank step, size) is rendered once and cached, so a frame costs one drawImage per ship. No WebGL or Low graphics: the canvas hull ---------- */
     for (const k in MODELS) MODELS[k].id = k;
     const GL = { want: false, on: false, ok: null, gl: null, cv: null, loc: null, meshes: new Map(), cache: new Map(), renders: 0 };
     const GL_VS = `attribute vec3 aP;attribute vec3 aN;attribute float aM;attribute vec3 aB;uniform vec4 uR;uniform float uK;varying vec3 vN;varying vec3 vM;varying float vMat;varying vec3 vB;
@@ -2246,7 +2201,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
           ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ex - 3.2, ey); ctx.quadraticCurveTo(ex, ey + f * 0.6, ex, ey + f + 8); ctx.quadraticCurveTo(ex, ey + f * 0.6, ex + 3.2, ey); ctx.fill();
         }
       }
-      /* v51 (mission plan 8, 3D-a): the hull is a real GPU-lit mesh when WebGL is on; the faceted canvas hull is the fallback */
+      /* the hull is a real GPU-lit mesh when WebGL is on; the faceted canvas hull is the fallback */
       if (!(GL.on && glHull(ctx, Mo, o.body, roll, S))) {
       const proj = projFaces();
       ctx.lineJoin = "round";
@@ -2303,7 +2258,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       draw(g, 30, 28, { body, flame, model, roll: -0.35, t: 10, scale: 1.25, thrust: true, lights: true });
       const url = c.toDataURL(); icons.set(key, url); return url;
     }
-    /* v51: while nothing moves fast (menus, briefing, results), pre-render one banking step per call for a look,
+    /* while nothing moves fast (menus, briefing, results), pre-render one banking step per call for a look,
        so a run never waits on a new image. Returns true once every step of that look is ready. */
     function warm(ctx, body, model, scale, maxRoll) {
       if (!GL.on) return true;
@@ -2333,12 +2288,17 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   let theme = null, themeBase = 0;
 
   // ---------- save data ----------
-  let save = (() => { try { return JSON.parse(localStorage.getItem("cometrun:v2")) || {}; } catch (e) { return {}; } })();
-  if (!save || typeof save !== "object" || Array.isArray(save)) save = {};
+  const SAVE_RAW = (() => { try { return localStorage.getItem("cometrun:v2"); } catch (e) { return null; } })();
+  let saveBad = false; /* true when the stored save had to be repaired or replaced */
+  let save = (() => { try { return JSON.parse(SAVE_RAW) || {}; } catch (e) { saveBad = true; return {}; } })();
+  if (!save || typeof save !== "object" || Array.isArray(save)) { saveBad = saveBad || SAVE_RAW != null; save = {}; }
   save = Object.assign({ coins: 0, owned: ["comet"], skin: "comet", best: {}, missions: {}, lastDay: 0, streak: 0, muted: false, runs: 0, trails: ["none"], trail: "none" }, save);
-  /* v30 (QA 3): a field with the wrong type (say null) is reset to its default instead of crashing the start screen */
+  /* a field with the wrong type (say null) is reset to its default instead of crashing the start screen */
   const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
-  for (const k of ["best", "missions", "levels", "up", "rec", "ach", "bought"]) if (k in save && !isObj(save[k])) save[k] = {};
+  for (const k of ["best", "missions", "levels", "up", "rec", "ach", "bought"]) if (k in save && !isObj(save[k])) { save[k] = {}; saveBad = true; }
+  if (!Array.isArray(save.owned) || ["skin", "trail"].some(k => typeof save[k] !== "string") || !Array.isArray(save.trails) || ("cos" in save && !Array.isArray(save.cos))) saveBad = true;
+  /* keep the player's original data before any repair, so a bad load never destroys it. One copy, replaced only by a later bad load */
+  if (saveBad && SAVE_RAW) try { localStorage.setItem("cometrun:v2:bak", SAVE_RAW); } catch (e) {}
   if (!Array.isArray(save.owned)) save.owned = ["comet"];
   if (!save.owned.includes("comet")) save.owned.unshift("comet");
   if (!Array.isArray(save.trails)) save.trails = ["none"];
@@ -2349,18 +2309,20 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   if (typeof save.musicOff !== "boolean") save.musicOff = !!save.muted; /* players who muted before keep silence */
   if (typeof save.tutDone !== "boolean") save.tutDone = save.runs > 0; /* players who already have runs skip the tips */
   save.levels = save.levels || {};
-  save.mAllDay = save.mAllDay || 0; /* v28: day the all-missions bonus was paid */
-  /* Streak (v26): any finished run counts for the day. A missed day shows 0 right away, not only after the next daily run. */
+  save.mAllDay = save.mAllDay || 0; /* day the all-missions bonus was paid */
+  /* only today's best and missions are ever read, so keep 60 days and the save stops growing every day */
+  for (const k of ["best", "missions"]) for (const d of Object.keys(save[k])) if (!(+d > day - 60)) delete save[k][d];
+  /* Streak: any finished run counts for the day. A missed day shows 0 right away, not only after the next daily run. */
   if (!(save.lastDay >= day - 1)) save.streak = 0;
   function bumpStreak() { if (save.lastDay !== day) { save.streak = save.lastDay === day - 1 ? save.streak + 1 : 1; save.lastDay = day; } }
-  /* Settings (v21). Display + input only: nothing here changes the rules or scores. */
+  /* Settings. Display + input only: nothing here changes the rules or scores. */
   save.set = Object.assign({ haptics: true, motion: "auto", gap: "normal", hand: "center", gfx: "high" }, save.set && typeof save.set === "object" ? save.set : {});
-  if (typeof save.set.voice !== "boolean") save.set.voice = false; /* v47: read lines aloud, off by default */
+  if (typeof save.set.voice !== "boolean") save.set.voice = false; /* read lines aloud, off by default */
   const lowGfx = () => save.set.gfx === "low";
-  SHIP3D.setGL(!lowGfx()); /* v51: GPU-lit ship hull, off in Low graphics */
+  SHIP3D.setGL(!lowGfx()); /* GPU-lit ship hull, off in Low graphics */
   save.xp = Number.isFinite(save.xp) && save.xp > 0 ? Math.floor(save.xp) : 0;
   save.pilot = Number.isInteger(save.pilot) && save.pilot > 0 ? save.pilot : 1;
-  /* v49 (economy change 1): ships, trails and upgrade levels open step by step. Nobody is demoted: rank and everything owned stay.
+  /* ships, trails and upgrade levels open step by step. Nobody is demoted: rank and everything owned stay.
      XP carried over from the old curve is capped just under the next rank, so it doesn't pour out as a burst of rank-ups. */
   const SHIP_RANK = { comet: 1, ember: 2, aurora: 4, halo: 6, nebula: 9, void: 12, phantom: 16 };
   const TRAIL_RANK = { none: 1, sparks: 3, rainbow: 5, plasma: 9, stardust: 13 };
@@ -2399,7 +2361,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
   addEventListener("error", e => diag(e.error || e.message));
   addEventListener("unhandledrejection", e => diag(e.reason));
-  /* v50 (economy change 2): run coins = stars + 1 per 15 s flown. The first 5 runs each day pay double (Fresh Fuel),
+  /* run coins = stars + 1 per 15 s flown. The first 5 runs each day pay double (Fresh Fuel),
      and runs pay up to 500 run coins a day. Missions, gift, XP and trophies are never limited. A run that would pay
      nothing (an instant quit) doesn't use up a Fresh Fuel run. */
   const FUEL_RUNS = 5, RUN_COIN_CAP = 500;
@@ -2477,7 +2439,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   function drawComboGlow(t) {
     if (comboGlow < 0.02) return;
     const pulse = calm() ? 1 : 0.8 + 0.2 * Math.sin(t * 0.18), k = comboGlow * pulse, wd = 10 + 22 * comboGlow;
-    const col = me.fever > 0 && !calm() && theme ? rgbOf(theme.a) : me.mult >= 5 && !calm() && Math.floor(t / 12) % 2 ? "255,150,70" : "255,204,77"; /* v36: Fever glows in the world's own color */
+    const col = me.fever > 0 && !calm() && theme ? rgbOf(theme.a) : me.mult >= 5 && !calm() && Math.floor(t / 12) % 2 ? "255,150,70" : "255,204,77"; /* Fever glows in the world's own color */
     const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
       const g = ctx.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, `rgba(${col},${.42 * k})`); g.addColorStop(1, `rgba(${col},0)`);
@@ -2538,9 +2500,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     boom: () => { tone(140, 0.7, "sawtooth", 0.16, -100); tone(70, 0.9, "square", 0.08, -30); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.07, 0, 0.35 + i * 0.07)); }
   };
 
-  /* ---------- MUSIC (procedural soundtrack; app-side only, never touches window.CR) ----------
-     A tiny step sequencer. Each world has its own style; the tempo climbs every sector, a boss adds an alarm layer,
-     and close-call slow motion muffles the mix. Patterns are strings: x = hit, digits = notes, . = rest. */
+  /* ---------- MUSIC (procedural, app-side only): patterns are strings, x = hit, digits = notes, . = rest ---------- */
   const MUSIC = (() => {
     const MINOR = [0, 2, 3, 5, 7, 8, 10];
     const STY = {
@@ -2628,13 +2588,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     function pump() {
       if (!ac || !init()) return;
       const now = ac.currentTime, live = want.on && !want.paused && !document.hidden && ac.state === "running";
-      bus.gain.setTargetAtTime(live ? (want.style === "menu" ? .45 : .55) * (want.duck ? .35 : 1) : 0, now, live ? (want.duck ? .15 : .4) : .12); /* v48: music ducks while a line is read aloud */
+      bus.gain.setTargetAtTime(live ? (want.style === "menu" ? .45 : .55) * (want.duck ? .35 : 1) : 0, now, live ? (want.duck ? .15 : .4) : .12); /* music ducks while a line is read aloud */
       filt.frequency.setTargetAtTime(want.dim ? 650 : 16000, now, want.dim ? .03 : .25);
       if (!live) { nextTime = 0; return; }
       if (nextTime < now) nextTime = now + 0.05;
       while (nextTime < now + 0.16) {
         if (step % 4 === 0 && cur !== want.style) { cur = want.style; step = 0; bar = 0; }
-        const S = STY[cur], bpm = (S.bpm + (cur === "menu" ? 0 : want.boost * 6 + (want.boss ? 8 : 0))) * (want.fever && cur !== "menu" ? 1.08 : 1), sd = 60 / bpm / 4; /* v36: Fever runs the beat about 8% faster */
+        const S = STY[cur], bpm = (S.bpm + (cur === "menu" ? 0 : want.boost * 6 + (want.boss ? 8 : 0))) * (want.fever && cur !== "menu" ? 1.08 : 1), sd = 60 / bpm / 4; /* Fever runs the beat about 8% faster */
         playStep(S, step % 16, nextTime, sd);
         nextTime += sd; step++; if (step % 16 === 0) bar++;
       }
@@ -2647,7 +2607,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   $("#mute").onclick = toggleSfx;
   $("#music").onclick = toggleMusic;
 
-  /* ---------- RADIO COMMS + CREW (v32, mission plan build 1; display only, never touches window.CR) ----------
+  /* ---------- RADIO COMMS + CREW (display only, never touches window.CR) ----------
      Every line lives in LINES (id → speaker, mood, text) so a voice actor's recordings can drop in later by id.
      Lines are 12 words or fewer. Losing is never shamed. Faces are original, drawn in code. */
   const CREW = {
@@ -2658,7 +2618,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     silence: { name: "The Silence", role: "Unknown signal", color: "#ff4f62", blip: 160, voice: [0.2, 0.78] }
   };
   const LINES = {
-    /* v47: heard once when "Read lines aloud" is switched on */
+    /* heard once when "Read lines aloud" is switched on */
     "voice.check": { who: "vega", mood: "happy", text: "Radio check. Loud and clear, pilot." },
     /* first flight (Level 1 for a brand-new pilot) */
     "first.1": { who: "vega", mood: "happy", text: "Welcome to the Lightrunners, pilot. I'm Commander Vega." },
@@ -2684,34 +2644,34 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "lv.gates": { who: "bolt", mood: "happy", text: "Gates are gaps in the rock walls. Thread them." },
     "lv.golden": { who: "bolt", mood: "happy", text: "Golden stars are rare. Big shine, big points." },
     "lv.rival": { who: "kestrel", mood: "smirk", text: "Kestrel here. Bet you can't beat my time." },
-    /* v38 escort missions */
+    /* escort missions */
     "lv.escort": { who: "bolt", mood: "happy", text: "Fly inside its ring. Your shields protect it too." },
     "esc.b1": { who: "vega", mood: "neutral", text: "The Light Ship carries lamps to a dark moon." },
     "run.escHit": { who: "bolt", mood: "worried", text: "She's hit! Stay close and block those rocks!" },
     "run.escHalf": { who: "vega", mood: "happy", text: "Halfway there. The Light Ship is counting on you." },
     "esc.home": { who: "vega", mood: "happy", text: "The Light Ship made it! A whole moon lights up." },
     "esc.lost": { who: "vega", mood: "happy", text: "The Light Ship turned back, safe. We'll try again." },
-    /* v39 rescue missions */
+    /* rescue missions */
     "res.b1": { who: "vega", mood: "worried", text: "Escape pods are falling through the Belt. Bring them home." },
     "lv.rescue": { who: "bolt", mood: "happy", text: "Touch a pod to catch it. Keep rocks off it!" },
     "run.podGot": { who: "vega", mood: "happy", text: "Got one! Welcome aboard, little pod." },
     "run.podLost": { who: "bolt", mood: "neutral", text: "That pod bounced off. A tug will fetch it." },
     "res.home": { who: "vega", mood: "happy", text: "Every pod pilot is safe and warm. Wonderful flying!" },
     "res.short": { who: "vega", mood: "happy", text: "Some pods drifted off. Tugs are bringing them home." },
-    /* v40 blackout runs */
+    /* blackout runs */
     "blk.b1": { who: "vega", mood: "worried", text: "The Silence cut the lights out here. Trust your lamp." },
     "lv.blackout": { who: "bolt", mood: "happy", text: "Stars feed your lamp. Grab them to see farther." },
     "run.dark": { who: "silence", mood: "neutral", text: "Now let's see you fly in the dark." },
     "run.lampFull": { who: "bolt", mood: "shout", text: "Lamp at full glow! Look at her shine!" },
     "blk.home": { who: "vega", mood: "happy", text: "You flew through the dark and brought the light!" },
-    /* v41 race the rival */
+    /* race the rival */
     "rac.b1": { who: "kestrel", mood: "smirk", text: "Race me, rookie. Same course, best score wins." },
     "lv.race": { who: "vega", mood: "happy", text: "Her ghost flies in pink. Fly your own line." },
     "run.passK": { who: "kestrel", mood: "shout", text: "Hey! Where did you come from?" },
     "run.kPass": { who: "kestrel", mood: "smirk", text: "See you at the finish, rookie!" },
     "rac.win": { who: "kestrel", mood: "smirk", text: "Okay, okay. You're fast. Rematch soon?" },
     "rac.lose": { who: "vega", mood: "happy", text: "So close! She's quick, and you're getting quicker." },
-    /* v42 heist */
+    /* heist */
     "hst.b1": { who: "bolt", mood: "smirk", text: "The Silence dropped core fragments. Let's borrow them. Forever." },
     "lv.heist": { who: "vega", mood: "neutral", text: "Stay out of its red searchlight. It costs a shield." },
     "run.lightOn": { who: "silence", mood: "neutral", text: "Something is stealing from me." },
@@ -2719,7 +2679,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "run.fragGot": { who: "bolt", mood: "happy", text: "Got a piece! Keep to the shadows." },
     "hst.win": { who: "vega", mood: "happy", text: "Clean heist! Those fragments will light a whole city." },
     "hst.short": { who: "vega", mood: "happy", text: "Some fragments slipped away. We'll catch them next time." },
-    /* v43 light the beacon */
+    /* light the beacon */
     "bcn.b1": { who: "vega", mood: "worried", text: "The Prism beacon went dark. Ships out here are lost." },
     "lv.beacon": { who: "bolt", mood: "happy", text: "Ride the golden streams. Fifty stars and she lights up!" },
     "run.beaconHalf": { who: "bolt", mood: "shout", text: "Halfway charged! I can see her glowing!" },
@@ -2736,7 +2696,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "run.golden": { who: "vega", mood: "happy", text: "Golden star! Beautiful catch." },
     "run.forty": { who: "vega", mood: "happy", text: "Forty seconds strong. The light is growing." },
     "run.rival": { who: "kestrel", mood: "smirk", text: "Not bad, rookie. Still slower than me." },
-    /* v33 chapter 1 "First Light" (missions 1–10): briefings and win debriefs */
+    /* chapter 1 "First Light" (missions 1–10): briefings and win debriefs */
     "m1.b1": { who: "vega", mood: "neutral", text: "Training flight. {goal}, pilot." },
     "m1.b2": { who: "bolt", mood: "happy", text: "She handles like a dream. A bumpy dream." },
     "m1.win": { who: "vega", mood: "happy", text: "Clean flying! Your first light, delivered." },
@@ -2769,7 +2729,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "m10.b2": { who: "vega", mood: "worried", text: "A Silence husk! {goal}." },
     "m10.b3": { who: "vega", mood: "happy", text: "Break its core. We believe in you, pilot." },
     "m10.win": { who: "vega", mood: "shout", text: "The husk is down! Light floods back into the Belt!" },
-    /* v44 chapter 2 "The Dark Belt" (missions 11–20): blackouts, escorts, Kestrel's races, and a signal from inside the Silence */
+    /* chapter 2 "The Dark Belt" (missions 11–20): blackouts, escorts, Kestrel's races, and a signal from inside the Silence */
     "m11.b1": { who: "vega", mood: "worried", text: "Chapter two. The Dark Belt, where the lights went out." },
     "m11.b2": { who: "bolt", mood: "happy", text: "{goal}. I added cupholders. You're welcome." },
     "m11.win": { who: "vega", mood: "happy", text: "You made it through! The Belt's edge is glowing again." },
@@ -2797,7 +2757,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "m20.b2": { who: "vega", mood: "worried", text: "Husk Two is holding a pilot. {goal}." },
     "m20.b3": { who: "vega", mood: "happy", text: "Break its core and bring her home." },
     "m20.win": { who: "nova", mood: "happy", text: "You came for me. I'm Nova. Thank you, pilot." },
-    /* v45 chapter 3 "Turning Tide" (missions 21–30): Nova joins, Kestrel is lost to the Silence, a beacon brings her home */
+    /* chapter 3 "Turning Tide" (missions 21–30): Nova joins, Kestrel is lost to the Silence, a beacon brings her home */
     "m21.b1": { who: "vega", mood: "worried", text: "Chapter three. Prism Rings, where the Silence hides its core." },
     "m21.b2": { who: "nova", mood: "happy", text: "{goal}. I know these rings. Follow me." },
     "m21.win": { who: "nova", mood: "happy", text: "We made it! The rings remember the light." },
@@ -2827,7 +2787,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "m30.b2": { who: "vega", mood: "worried", text: "Husk Three! {goal}." },
     "m30.b3": { who: "kestrel", mood: "happy", text: "I've got your wing this time. Break that core!" },
     "m30.win": { who: "vega", mood: "shout", text: "Husk Three is down! The Prism Rings are singing!" },
-    /* v46 chapter 4 "Dawn" (missions 31–40): into the Quantum Void, the Silence's true face, and the whole crew together */
+    /* chapter 4 "Dawn" (missions 31–40): into the Quantum Void, the Silence's true face, and the whole crew together */
     "m31.b1": { who: "vega", mood: "worried", text: "Chapter four. The Quantum Void, where the Silence was born." },
     "m31.b2": { who: "nova", mood: "neutral", text: "{goal}. Stay close. Space bends out here." },
     "m31.win": { who: "kestrel", mood: "smirk", text: "We're in! Weird place. I kind of like it." },
@@ -2860,13 +2820,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "m40.b3": { who: "kestrel", mood: "shout", text: "Wings up, everyone. Nobody gets left in the dark!" },
     "m40.win": { who: "vega", mood: "shout", text: "You did it, pilot! The Heart is shining again!" },
     "run.crew": { who: "bolt", mood: "shout", text: "The crew's on your wing! They'll blast rocks for you." },
-    /* v46 the ending, after the finale */
+    /* the ending, after the finale */
     "end.1": { who: "silence", mood: "neutral", text: "Warm. I remember warm. Thank you, little pilot." },
     "end.2": { who: "nova", mood: "happy", text: "The Silence is glowing. It was only cold, all along." },
     "end.3": { who: "bolt", mood: "happy", text: "I'm not crying. It's engine oil. Happy oil." },
     "end.4": { who: "kestrel", mood: "smirk", text: "Best partner I ever had. Don't let it go to your head." },
     "end.5": { who: "vega", mood: "happy", text: "Nobody gets left in the dark. Not even the Silence." },
-    /* v33 debriefs. A win cheers; a loss is always kind and moves the story on a little */
+    /* debriefs. A win cheers; a loss is always kind and moves the story on a little */
     "win.1": { who: "vega", mood: "happy", text: "Mission complete. The galaxy's a little brighter." },
     "win.2": { who: "bolt", mood: "happy", text: "She came back shiny! Great flying." },
     "best.1": { who: "vega", mood: "happy", text: "A new personal best! The Belt is glowing." },
@@ -2889,22 +2849,22 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     "lore.12": { who: "nova", mood: "neutral", text: "The Void is where old stars go to sleep." },
     "lore.13": { who: "kestrel", mood: "happy", text: "You came back for me. I'll always fly back for you." },
     "tune.1": { who: "bolt", mood: "happy", text: "I tuned her up. One extra shield, on the house." },
-    /* v34 boss entrances: the Silence speaks once before each husk; light floods back when its core breaks */
+    /* boss entrances: the Silence speaks once before each husk; light floods back when its core breaks */
     "boss.1": { who: "silence", mood: "neutral", text: "More light? I will drink it all." },
     "boss.2": { who: "silence", mood: "neutral", text: "Your stars flicker, pilot. Mine never do." },
     "boss.3": { who: "silence", mood: "neutral", text: "Every world goes quiet in the end." },
     "boss.4": { who: "silence", mood: "neutral", text: "Shine all you like. The dark is patient." },
     "boss.win": { who: "vega", mood: "shout", text: "Core broken! The light is pouring back in!" },
     "boss.down": { who: "vega", mood: "happy", text: "You broke a husk. That sector is shining again." },
-    /* v35 beacon map: a whole sector lit up */
+    /* beacon map: a whole sector lit up */
     "map.lit": { who: "vega", mood: "happy", text: "Every beacon is shining. You lit this whole sector!" },
-    /* v37 challenge links */
+    /* challenge links */
     "chal.in": { who: "kestrel", mood: "smirk", text: "A friend's ghost is out there. Go catch it." },
     "chal.win": { who: "kestrel", mood: "smirk", text: "You beat their run! Now send them yours." },
     "chal.lose": { who: "vega", mood: "happy", text: "What a race! One more and you've got it." }
   };
   /* Husk name plates for the boss entrance: daily runs by order, level finales by world */
-  const HUSKS = ["HUSK I", "HUSK II", "HUSK III", "TRUE FORM"]; /* v46: the last one is the Silence itself */
+  const HUSKS = ["HUSK I", "HUSK II", "HUSK III", "TRUE FORM"]; /* the last one is the Silence itself */
   /* MISSIONS: the story campaign, keyed by level number. Each mission names its briefing and win lines from LINES.
      The goal and the three star checks come from makeLevels, so the rules stay exactly the same. */
   const CHAPTERS = [{ n: 1, name: "First Light", from: 1, to: 10 }, { n: 2, name: "The Dark Belt", from: 11, to: 20 }, { n: 3, name: "Turning Tide", from: 21, to: 30 }, { n: 4, name: "Dawn", from: 31, to: 40 }];
@@ -2919,7 +2879,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     8: { title: "Golden Hour", brief: ["m8.b1", "m8.b2"], win: "m8.win" },
     9: { title: "Something Big", brief: ["m9.b1", "m9.b2"], win: "m9.win" },
     10: { title: "The First Husk", brief: ["m10.b1", "m10.b2", "m10.b3"], win: "m10.win" },
-    /* v44 chapter 2. Special mission types keep their how-to tip as the last briefing line */
+    /* chapter 2. Special mission types keep their how-to tip as the last briefing line */
     11: { title: "Into the Dark Belt", brief: ["m11.b1", "m11.b2"], win: "m11.win" },
     12: { title: "Ember Harvest", brief: ["m12.b1", "m12.b2"], win: "m12.win" },
     13: { title: "Lifeboats", brief: ["m13.b1", "lv.goal", "lv.rescue"], win: "m13.win" },
@@ -2930,7 +2890,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     18: { title: "Lights Out", brief: ["m18.b1", "lv.goal", "lv.blackout"], win: "m18.win" },
     19: { title: "Charge the Lamps", brief: ["m19.b1", "m19.b2"], win: "m19.win" },
     20: { title: "Into the Silence", brief: ["m20.b1", "m20.b2", "m20.b3"], win: "m20.win" },
-    /* v45 chapter 3 */
+    /* chapter 3 */
     21: { title: "Turning Tide", brief: ["m21.b1", "m21.b2"], win: "m21.win" },
     22: { title: "Stolen Starlight", brief: ["m22.b1", "m22.b2"], win: "m22.win" },
     23: { title: "Core Heist", brief: ["m23.b1", "lv.goal", "lv.heist"], win: "m23.win" },
@@ -2941,7 +2901,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     28: { title: "Wingman", brief: ["m28.b1", "m28.b2"], win: "m28.win" },
     29: { title: "Power Up", brief: ["m29.b1", "m29.b2"], win: "m29.win" },
     30: { title: "Husk Three", brief: ["m30.b1", "m30.b2", "m30.b3"], win: "m30.win" },
-    /* v46 chapter 4 */
+    /* chapter 4 */
     31: { title: "Into the Void", brief: ["m31.b1", "m31.b2"], win: "m31.win" },
     32: { title: "Seeds of Light", brief: ["m32.b1", "m32.b2"], win: "m32.win" },
     33: { title: "Loud and Bright", brief: ["m33.b1", "m33.b2"], win: "m33.win" },
@@ -2961,11 +2921,11 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   if (!Number.isInteger(save.camp.fails) || save.camp.fails < 0) save.camp.fails = 0;
   if (!Number.isInteger(save.camp.lore) || save.camp.lore < 0) save.camp.lore = 0;
   save.camp.tune = save.camp.tune === true;
-  /* v34: husk entrances already seen in full; later ones play the short version */
+  /* husk entrances already seen in full; later ones play the short version */
   save.camp.seen = Array.isArray(save.camp.seen) ? save.camp.seen.filter(s => typeof s === "string").slice(0, 20) : [];
-  /* v35: sectors whose "all beacons lit" moment has played (world indexes 0–3) */
+  /* sectors whose "all beacons lit" moment has played (world indexes 0–3) */
   save.camp.lit = Array.isArray(save.camp.lit) ? save.camp.lit.filter(w => Number.isInteger(w) && w >= 0 && w < 4) : [];
-  /* v46: the ending has played once (it can be replayed from the Quantum Void map) */
+  /* the ending has played once (it can be replayed from the Quantum Void map) */
   save.camp.dawn = save.camp.dawn === true;
   let tuneNext = false;
   /** Pick the debrief line for a finished level run, and update campaign progress. */
@@ -2990,7 +2950,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
   function paintDebrief(root) {
     root.querySelectorAll(".debrief").forEach(d => { const c = d.querySelector("canvas"), g = c.getContext("2d"); g.setTransform(2, 0, 0, 2, 0, 0); drawFace(g, d.dataset.who, d.dataset.mood, 40, false); });
-    /* v47: read the first debrief aloud when that setting is on */
+    /* read the first debrief aloud when that setting is on */
     const d0 = root.querySelector(".debrief"); if (d0 && save.set.voice) ttsSay(d0.dataset.who, d0.querySelector(".say").textContent);
   }
   const DAILY_BRIEFS = [["day.1a", "day.1b"], ["day.2a", "day.2b"], ["day.3a", "day.3b"], ["day.4a", "day.4b"], ["day.5a", "day.5b"]];
@@ -3106,12 +3066,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     g.restore();
   }
 
-  /* v47 (mission plan 7): "Read lines aloud (beta)". Uses the phone's built-in speech when there is one; nothing is downloaded.
+  /* "Read lines aloud (beta)". Uses the phone's built-in speech when there is one; nothing is downloaded.
      Pitch and rate are set per crew member. Display only: never touches window.CR. */
   const TTS = (() => { try { return "speechSynthesis" in window && typeof SpeechSynthesisUtterance === "function" ? window.speechSynthesis : null; } catch (e) { return null; } })();
-  /* v48 (urgent fix 1): voices were silent on some phones. Now: never speak right after cancel() (wait ~60 ms), resume() first,
-     voices cached from voiceschanged (never waited on), the first speak happens inside a real tap, every utterance is kept
-     referenced until it ends, lines queue instead of cancelling, and the music ducks while someone talks. */
+  /* phones drop speech that follows cancel() or starts outside a tap, so: wait ~60 ms after a cancel, unlock in a tap, queue lines, keep utterances referenced */
   const IOS = (() => { try { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); } catch (e) { return false; } })();
   let ttsVoices = [], ttsLive = null, ttsTimer = 0, ttsCancelAt = -1e9, ttsUnlocked = false;
   const ttsHeld = new Set();
@@ -3174,7 +3132,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
 
   /* The radio window. mode "brief": big, tap to advance, auto-advances; "mini": compact, during a run, hides itself. */
   const RAD = { q: [], cur: null, mode: null, done: null, shown: 0, hold: 0, ft: 0, blipN: 0, lastMid: -1e9, mids: 0, said: new Set(), cv: null };
-  /* v45: once Kestrel is guided home (Mission 27 cleared) she flies as your wingman */
+  /* once Kestrel is guided home (Mission 27 cleared) she flies as your wingman */
   const roleOf = who => who === "kestrel" && (save.levels[27] || 0) >= 1 ? "Wingman" : who === "nova" && (save.levels[20] || 0) >= 1 ? "Navigator" : CREW[who].role;
   function radioRender() {
     const el = $("#radio"), L = RAD.cur, C = CREW[L.who];
@@ -3237,8 +3195,8 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (!world) return false;
     for (const e of world.events) if (e.type === "streaks" && t >= e.t - 60 && t < e.t + e.dur + 20 && !CR.eventHidden(world, e)) return true;
     if (world.flaresLive) for (const f of world.flaresLive) if (t >= f.t - 70 && t < f.t + f.dur) return true;
-    if (world.rescue) for (const p of world.rescue.pods) if (t >= p.t - 90 && t < p.t + 70) return true; /* v39: a pod is entering */
-    if (world.heist) for (const f of world.heist.frags) if (t >= f.t - 60 && t < f.t + 60) return true; /* v42: a fragment is entering */
+    if (world.rescue) for (const p of world.rescue.pods) if (t >= p.t - 90 && t < p.t + 70) return true; /* a pod is entering */
+    if (world.heist) for (const f of world.heist.frags) if (t >= f.t - 60 && t < f.t + 60) return true; /* a fragment is entering */
     return false;
   }
   /** A short mid-run line. At most one every 8 s and 4 per run, never during tips or over warnings. Returns true if shown. */
@@ -3246,7 +3204,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (state !== "play" || !me || !me.alive || tut || RAD.cur) return false;
     if (once && RAD.said.has(id)) return false;
     if (me.t - RAD.lastMid < TPS * 8 || RAD.mids >= 4 || laneBusy(me.t) || laneBusy(me.t + 120)) return false;
-    if (world.bosses && world.bosses.some(b => me.t >= b.t0 - ENT_LEAD - 150 && me.t < b.t0 + ENT_TAIL)) return false; /* v34: the boss entrance owns the screen */
+    if (world.bosses && world.bosses.some(b => me.t >= b.t0 - ENT_LEAD - 150 && me.t < b.t0 + ENT_TAIL)) return false; /* the boss entrance owns the screen */
     RAD.lastMid = me.t; RAD.mids++; RAD.said.add(id);
     radioPlay([id], "mini");
     return true;
@@ -3290,7 +3248,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   function briefIdsForLevel(L) {
     if (L.n === 1 && firstFlight()) return ["first.1", "first.2", "first.3"];
     const M = MISSIONS[L.n];
-    if (M) return M.brief.map(id => ({ id, vars: { n: L.n, goal: L.goalText } })); /* v44: "lv.goal" works here too */
+    if (M) return M.brief.map(id => ({ id, vars: { n: L.n, goal: L.goalText } })); /* "lv.goal" works here too */
     if (L.finale) return ["lv.finale1", { id: "lv.goal", vars: { n: L.n, goal: L.goalText } }, "lv.finale2"];
     const ids = [{ id: "lv.goal", vars: { n: L.n, goal: L.goalText } }, "lv." + L.type];
     if (L.type === "escort") ids.unshift("esc.b1");
@@ -3345,7 +3303,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (mode !== "level") curLevel = null;
     const cfg = loadout();
     if (curLevel) cfg.lives = Math.max(1, cfg.lives - curLevel.shieldCut);
-    /* v33: Bolt's tune-up, free after every 10 missed level goals: +1 shield for one level run. Never sold. */
+    /* Bolt's tune-up, free after every 10 missed level goals: +1 shield for one level run. Never sold. */
     const tuned = !!(curLevel && tuneNext && save.camp.tune);
     if (tuned) { cfg.lives += 1; save.camp.tune = false; persist(); }
     tuneNext = false;
@@ -3452,7 +3410,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     }
     persist(); paintChips(); renderHangar();
   }
-  /* v49: the next ship in unlock order (by rank gate, then price), so the card never points at a rank-locked ship ahead of an open one */
+  /* the next ship in unlock order (by rank gate, then price), so the card never points at a rank-locked ship ahead of an open one */
   const nextShip = () => SKINS.filter(s => !save.owned.includes(s.id)).sort((a, b) => (SHIP_RANK[a.id] || 1) - (SHIP_RANK[b.id] || 1) || a.cost - b.cost)[0] || null;
   /** What opens at rank lv (ships, trails, upgrade levels, titles). */
   function unlocksAt(lv) {
@@ -3489,7 +3447,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     for (let n = 1; n <= LV.COUNT; n++) if (LV.levelOpen(save.levels, n) && !save.levels[n]) return n;
     return null;
   }
-  /* ---------- BEACON MAP (v35, mission plan 4; a new look on top of makeLevels, same unlock rules and level data) ---------- */
+  /* ---------- BEACON MAP (a new look on top of makeLevels, same unlock rules and level data) ---------- */
   const sectorDone = w => LV.worldOpen(save.levels, w) && Array.from({ length: 10 }, (_, i) => save.levels[w * 10 + i + 1] || 0).every(v => v >= 1);
   const B_ROW = 58, B_TOP = 70, B_BOT = 40, B_H = B_TOP + B_BOT + 9 * B_ROW;
   const beaconX = i => i === 9 ? 50 : Math.round(50 + 28 * Math.sin(i * 0.95));
@@ -3521,7 +3479,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       <div class="bhead"><span>${ch ? `Chapter ${ch.n} · ${ch.name}` : `Sector ${w + 1}`}</span><span class="${all ? "lit" : ""}">${!open ? "Dark sector" : all ? "Sector lit" : `${done}/10 beacons`}</span></div>
       ${beacons}</div>`;
   }
-  /* v35: open the map with the next beacon (or the last lit one) in view. Only the overlay scrolls, never the page */
+  /* open the map with the next beacon (or the last lit one) in view. Only the overlay scrolls, never the page */
   function mapFocus() {
     const o = $("#levels"), dn = o.querySelectorAll(".bcn.done"), b = o.querySelector(".bcn.next") || dn[dn.length - 1];
     if (!b) return;
@@ -3576,14 +3534,12 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     o.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { audio(); sfx.tap(); renderLevels(+b.dataset.lv); const g = $("#lv-go"); if (g) g.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
     const bm = o.querySelector(".bmap"); if (bm) bm.addEventListener("pointerdown", () => bm.classList.remove("flare"), { once: true });
     if (flare) paintDebrief(o);
-    /* v35: open the map with the next beacon (or the chosen one) in view; the overlay scrolls, never the page */
-
     const go = $("#lv-go"); if (go) go.onclick = () => playLevel(briefN, true);
     const md = $("#map-dawn"); if (md) md.onclick = () => openEnding(() => openLevels(3));
     previewTheme = briefN ? TH.forLevel(briefN) : null;
     $("#lv-back").onclick = () => { sfx.tap(); setup(true); showStart(); };
   }
-  /* v32: withBrief plays the radio briefing and LAUNCH stamp first (Retry skips it) */
+  /* withBrief plays the radio briefing and LAUNCH stamp first (Retry skips it) */
   function playLevel(n, withBrief) {
     const ids = withBrief ? briefIdsForLevel(LV.get(n)) : null;
     curLevel = LV.get(n); mode = "level"; theme = TH.forLevel(n); themeBase = n - 1;
@@ -3600,10 +3556,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       setTimeout(() => finishLevel(true), 900);
     }
   }
-  /* v31 (QA 6): a results screen ignores taps for its first 400 ms, so a double tap on "End run" can't skip it */
+  /* a results screen ignores taps for its first 400 ms, so a double tap on "End run" can't skip it */
   function guardOver(o) { o.style.pointerEvents = "none"; clearTimeout(guardOver.h); guardOver.h = setTimeout(() => { o.style.pointerEvents = ""; }, 400); }
   function finishLevel(finished) {
-    if (state === "over") return; /* v31 (QA 6): a run is only settled once */
+    if (state === "over") return; /* a run is only settled once */
     state = "over";
     tutFinish(false); radioStop(); $("#toast").hidden = true;
     const L = curLevel, n = L.n, res = LV.rate(L, me, finished);
@@ -3625,10 +3581,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     persist(); paintChips();
     const pr = LV.progress(L, me), nextOk = n < LV.COUNT && LV.levelOpen(save.levels, n + 1);
     const worldNowOpen = L.w < 3 && gained > 0 && LV.worldOpen(save.levels, L.w + 1) && LV.total(save.levels) - gained < LV.WORLDS[L.w + 1].need;
-    /* v33: kind wording. A loss says how far you got, never "failed" */
+    /* kind wording. A loss says how far you got, never "failed" */
     const reason = me.escLost ? `The Light Ship turned back at ${CR.fmtTime(me.t / TPS)}` : !finished ? (!me.quit && me.lives <= 0 ? `You made it to ${CR.fmtTime(me.t / TPS)} of ${CR.fmtTime(L.dur)}` : "Run ended early") : L.type === "race" ? `Kestrel won by ${(pr.need - pr.have).toLocaleString()}` : `So close: ${pr.have.toLocaleString()}/${pr.need.toLocaleString()}`;
     const db = levelDebrief(L, res.met, !!me.quit), M = MISSIONS[n], ch = chapterOf(n);
-    /* v36 (fun plan 3): a near miss shows how close it was */
+    /* a near miss shows how close it was */
     const nearF = res.met || me.quit ? 0 : finished ? pr.have / pr.need : me.t / L.durT;
     const closeLine = nearF >= 0.85 ? closeHTML(finished ? (L.type === "race" ? `So close! ${(pr.need - pr.have).toLocaleString()} more and you'd have passed her` : `So close! ${(pr.need - pr.have).toLocaleString()} more next time`) : `So close! ${Math.max(1, Math.ceil((L.durT - me.t) / TPS))}s from the finish`, nearF) : "";
     persist();
@@ -3732,15 +3688,17 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   save.cos = save.cos || [];
   save.paint = save.paint || null;
   save.badge = save.badge || null;
-  save.boom = save.boom || null; /* v23: equipped ship explosion (cosmetic id), null = Classic */
+  save.boom = save.boom || null; /* equipped ship explosion (cosmetic id), null = Classic */
   save.giftDay = save.giftDay || 0;
   save.bought = save.bought || {};
   save.pass = !!save.pass;
-  let shopTab = "paints", checkout = null;
+  let shopTab = "paints", checkout = null, storePrices = null, restoring = false;
+  /* real billing can report local prices; until then the listed USD price shows */
+  const priceOf = it => storePrices && typeof storePrices[it.id] === "string" && storePrices[it.id] ? storePrices[it.id] : it.price;
   const cosById = id => COSMETICS.find(c => c.id === id);
   const giftReady = () => save.giftDay !== day;
   const packOwned = p => p.grants.items.every(id => save.cos.includes(id)) && (!p.grants.pass || save.pass);
-  /* v26: the Supporter Pass is cosmetic only. Players who already own it get the new trail and explosion. */
+  /* the Supporter Pass is cosmetic only. Players who already own it get the new trail and explosion. */
   if (save.pass) {
     if (!save.cos.includes("x-founder")) save.cos.push("x-founder");
     if (!save.trails.includes("founder")) save.trails.push("founder");
@@ -3790,8 +3748,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (shopTab === "store") {
       body = PAID.map(it => `<div class="card paid"><span class="upico" style="--c:${it.color}">${it.icon}</span>
           <div class="meta"><h3>${it.name}</h3><p>${it.desc}</p></div>
-          ${packOwned(it) ? `<span class="buy eq">Owned</span>` : `<button class="buy" data-pay="${it.id}">${it.price}</button>`}</div>`).join("")
-        + `<p class="fine">Everything here is cosmetic. You always know exactly what you get. Purchases never change your score, XP, coins or upgrades.</p>`;
+          ${packOwned(it) ? `<span class="buy eq">Owned</span>` : `<button class="buy" data-pay="${it.id}">${priceOf(it)}</button>`}</div>`).join("")
+        + `<p class="fine">Everything here is cosmetic. You always know exactly what you get. Purchases never change your score, XP, coins or upgrades.</p>`
+        + (canRestore() ? `<button class="btn alt" id="restore"${restoring ? " disabled" : ""}>${restoring ? "Checking…" : "Restore purchases"}</button>` : "");
+      loadPrices();
     }
     if (shopTab === "locker") {
       const mine = COSMETICS.filter(c => save.cos.includes(c.id));
@@ -3820,6 +3780,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     o.querySelectorAll("[data-bq]").forEach(b => b.onclick = () => { const k = b.dataset.bq; if (k !== "classic" && !save.cos.includes(k)) return; save.boom = k === "classic" ? null : k; persist(); sfx.tap(); pvSet(k, false); renderShop(); });
     const g = $("#gift"); if (g) g.onclick = () => { save.giftDay = day; save.coins += DAILY_GIFT; persist(); paintChips(); sfx.mission(); renderShop(`+${DAILY_GIFT} coins. Come back tomorrow for another gift.`); };
     const ok = $("#co-ok"); if (ok) ok.onclick = completePurchase;
+    const rs = $("#restore"); if (rs) rs.onclick = restorePurchases;
     const cx = $("#co-x"); if (cx) cx.onclick = () => { checkout = null; renderShop(); };
     $("#sh-back").onclick = () => { sfx.tap(); checkout = null; o.hidden = true; showStart(); };
   }
@@ -3838,10 +3799,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
      resolve true only after the purchase is confirmed. Without it, this is a clearly labeled test checkout. */
   function checkoutHTML() {
     const live = !!(window.COMET_PAYMENTS && window.COMET_PAYMENTS.buy);
-    return `<div class="checkout"><div class="panel-h"><span>${live ? "Checkout" : "Test checkout"}</span><span>${checkout.price}</span></div>
+    return `<div class="checkout"><div class="panel-h"><span>${live ? "Checkout" : "Test checkout"}</span><span>${priceOf(checkout)}</span></div>
       <b>${checkout.name}</b><p>${checkout.desc}</p>
       ${live ? "" : `<p class="fine">Test mode: no money is charged. Real payments switch on when the game ships as an app with App Store or Google Play billing.</p>`}
-      <div class="btns"><button class="btn" id="co-ok">${live ? `Pay ${checkout.price}` : "Complete test purchase"}</button><button class="btn alt" id="co-x">Cancel</button></div></div>`;
+      <div class="btns"><button class="btn" id="co-ok">${live ? `Pay ${priceOf(checkout)}` : "Complete test purchase"}</button><button class="btn alt" id="co-x">Cancel</button></div></div>`;
   }
   async function completePurchase() {
     const item = checkout; if (!item) return;
@@ -3851,17 +3812,57 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       try { const ok = await window.COMET_PAYMENTS.buy(item.id); if (!ok) { checkout = null; return renderShop("Purchase cancelled. You weren't charged."); } }
       catch (e) { checkout = null; return renderShop("The purchase didn't go through: " + (e && e.message || "unknown error")); }
     }
-    const g = item.grants;
-    g.items.forEach(id => { if (!save.cos.includes(id)) save.cos.push(id); });
-    if (g.trail && !save.trails.includes(g.trail)) save.trails.push(g.trail);
-    if (g.pass) save.pass = true;
-    save.bought[item.id] = true;
-    const firstPaint = g.items.find(i => i.startsWith("p-")); if (firstPaint) save.paint = firstPaint;
+    grantPack(item, true);
     (save.purchases = save.purchases || []).push({ id: item.id, at: Date.now(), test: !live });
     persist(); paintChips(); sfx.best();
     checkout = null;
     renderShop(`${item.name} added${live ? "" : " (test purchase, no charge)"}. Find it in your Locker.`);
   }
+  /* the same fixed contents whether bought now or given back by a restore */
+  function grantPack(item, wear) {
+    const g = item.grants;
+    g.items.forEach(id => { if (!save.cos.includes(id)) save.cos.push(id); });
+    if (g.trail && !save.trails.includes(g.trail)) save.trails.push(g.trail);
+    if (g.pass) save.pass = true;
+    save.bought[item.id] = true;
+    const firstPaint = g.items.find(i => i.startsWith("p-")); if (wear && firstPaint) save.paint = firstPaint;
+  }
+  /* give back owned packs the save lost (a new phone, cleared storage); returns the names newly added */
+  function giveBack(ids) {
+    const back = [];
+    for (const it of PAID) if (Array.isArray(ids) && ids.includes(it.id) && !packOwned(it)) { grantPack(it, false); back.push(it.name); }
+    if (back.length) persist();
+    return back;
+  }
+  const canRestore = () => payLive() && typeof window.COMET_PAYMENTS.restore === "function";
+  async function restorePurchases() {
+    if (restoring || !canRestore()) return;
+    sfx.tap(); restoring = true; renderShop();
+    let msg;
+    try {
+      const back = giveBack(await window.COMET_PAYMENTS.restore());
+      msg = back.length ? `Restored: ${back.join(", ")}. Find them in your Locker.` : "All set. Everything you bought is already here.";
+      if (back.length) { paintChips(); sfx.best(); }
+    } catch (e) { msg = "Couldn't reach the store just now. Check your connection and try again."; }
+    restoring = false;
+    if (state === "menu" && !$("#shop").hidden) renderShop(msg);
+  }
+  /* ask the store once for local prices; a failure quietly keeps the listed ones */
+  let pricesAsked = false;
+  function loadPrices() {
+    if (pricesAsked || !payLive() || typeof window.COMET_PAYMENTS.prices !== "function") return;
+    pricesAsked = true;
+    Promise.resolve().then(() => window.COMET_PAYMENTS.prices()).then(p => {
+      if (!isObj(p)) return;
+      storePrices = p;
+      if (state === "menu" && !$("#shop").hidden && shopTab === "store") renderShop();
+    }).catch(() => {});
+  }
+  /* on start, quietly give back packs the store says this player owns (no button tap, no sign-in prompt) */
+  try {
+    if (payLive() && typeof window.COMET_PAYMENTS.owned === "function")
+      Promise.resolve().then(() => window.COMET_PAYMENTS.owned()).then(ids => { if (giveBack(ids).length) paintChips(); }).catch(() => {});
+  } catch (e) {}
 
   function equip(id) {
     sfx.tap();
@@ -3870,7 +3871,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     persist(); renderShop();
   }
 
-  /* ---------- SHIP EXPLOSIONS (v23; cosmetic only, never touches window.CR) ----------
+  /* ---------- SHIP EXPLOSIONS (cosmetic only, never touches window.CR) ----------
      Each effect writes into a bucket { p: particles, r: rings, b: timed effects }, so the same code plays in a run and in the shop preview. */
   const slotOf = k => k === "paint" ? save.paint : k === "boom" ? save.boom : save.badge;
   const GAME_FX = { get p() { return particles; }, get r() { return rings; }, get b() { return booms; } };
@@ -3958,7 +3959,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   function fxDrawRings(g, list) {
     for (const r of list) { g.strokeStyle = `rgba(${r.c || "255,255,255"},${Math.max(0, 1 - r.r / r.max)})`; g.lineWidth = r.w || 3; g.beginPath(); g.arc(r.x, r.y, Math.max(0, r.r), 0, 6.28); g.stroke(); }
   }
-  /* v53 (mission plan 8, 3D-c): soft glow sprites, made once per color (no shadowBlur in the loop). High graphics draws
+  /* soft glow sprites, made once per color (no shadowBlur in the loop). High graphics draws
      sparks as additive light that fades and shrinks as it cools; Low graphics keeps the plain squares. */
   const glowSprites = new Map();
   function glowSprite(color) {
@@ -4045,9 +4046,9 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     fxDrawRings(g, PV.r); fxDrawParticles(g, PV.p); fxDrawBooms(g, PV.b);
   }
 
-  /* v29: a player with no runs yet gets Level 1 (18 s, no black holes or flares) instead of the full daily course */
+  /* a player with no runs yet gets Level 1 (18 s, no black holes or flares) instead of the full daily course */
   const firstFlight = () => !save.runs && !LV.total(save.levels) && mode === "daily";
-  /* v32: Play from the start screen opens with a radio briefing; Play again from results goes straight in */
+  /* Play from the start screen opens with a radio briefing; Play again from results goes straight in */
   function playMain() {
     if (state === "menu" && firstFlight()) { audio(); playLevel(1, true); }
     else if (state === "menu" && mode === "daily") brief("day" + day, DAILY_BRIEFS[day % DAILY_BRIEFS.length], start);
@@ -4060,7 +4061,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     state = "menu";
     const o = $("#start"), p = world.partner;
     const best = save.best[day] || 0, first = firstFlight();
-    /* v29 (audit, first 10 minutes): one short line of instructions. A brand-new player starts on Level 1, a short gentle course */
+    /* one short line of instructions. A brand-new player starts on Level 1, a short gentle course */
     o.innerHTML = `<div class="eyebrow">${first ? "First flight · Level 1" : mode === "daily" ? `Daily No. ${day} · ${theme.name}` : `Random course · ${theme.name}`}</div>
       <h2>Meteor <span class="hl">Pilot</span></h2>
       <div class="quick"><b>Drag to fly.</b> Dodge rocks, grab <b style="color:var(--gold)">★</b>.</div>
@@ -4085,7 +4086,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     $("#open-hangar").onclick = () => { audio(); sfx.tap(); openHangar(); };
   }
 
-  // ---------- SETTINGS (v21; display + input only, never touches window.CR) ----------
+  // ---------- SETTINGS (display + input only, never touches window.CR) ----------
   const SETTINGS = [
     { k: "gap", name: "Finger gap", desc: "How far above your finger the ship flies.", opts: [["small", "Small"], ["normal", "Normal"], ["large", "Large"]], demo: true },
     { k: "hand", name: "Thumb side", desc: "Nudges the ship sideways so your thumb never covers it.", opts: [["left", "Left hand"], ["center", "Center"], ["right", "Right hand"]], demo: true },
@@ -4113,7 +4114,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
         ${S.voice ? (TTS ? `<button class="btn alt vcheck" id="voicecheck"${save.set.voice ? "" : " hidden"}>📻 Radio check</button><p class="vhint" id="voicehint" role="status" aria-live="polite" hidden></p>` : `<p class="vhint">Spoken lines aren't supported in this browser.</p>`) : ""}</div>`).join("")}
       ${diagList().length ? `<div class="srow"><h3>Error report</h3><p>Something went wrong ${diagList().length === 1 ? "once" : diagList().length + " times"} on this device, and the game kept going. Copy this report to share it when you report a bug.</p>
         <div class="btns" style="justify-content:flex-start"><button class="btn alt" id="diag-copy">Copy error report</button><button class="btn alt" id="diag-clear">Clear</button></div><div class="chalmsg" id="diag-msg" role="status" aria-live="polite" hidden></div></div>` : ""}
+      <div class="srow"><h3>Transfer progress</h3><p>Move your coins, ships, stars and story to another phone, or into the Meteor Pilot app. Copy your save code here, then enter it there.</p>
+        <div class="btns" style="justify-content:flex-start"><button class="btn alt" id="xfer-out">Copy my save code</button><button class="btn alt" id="xfer-in">Enter a code</button></div><div class="chalmsg" id="xfer-msg" role="status" aria-live="polite" hidden></div></div>
       <p class="fine">Settings only change how the game looks, sounds and feels in your hand. Courses and scores stay the same for everyone.</p>
+      <p class="fine"><a id="privacy" href="https://jimsky90.github.io/meteor-pilot/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
       <button class="btn" id="set-done">Done</button>`;
     o.querySelectorAll("[data-sk]").forEach(b => b.onclick = () => {
       const k = b.dataset.sk, raw = b.dataset.sv, v = raw === "true" ? true : raw === "false" ? false : raw;
@@ -4135,10 +4139,12 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       const show = () => { msg.hidden = false; msg.innerHTML = `Copy this text:<input readonly value="${esc(text)}" aria-label="Error report">`; const f = msg.querySelector("input"); f.onfocus = () => f.select(); };
       try { navigator.clipboard.writeText(text).then(() => { msg.hidden = false; msg.textContent = "Copied. Paste it into your bug report."; }, show); } catch (e) { show(); }
     };
+    const xo = $("#xfer-out"); if (xo) xo.onclick = xferOut;
+    const xi = $("#xfer-in"); if (xi) xi.onclick = xferIn;
     const dx = $("#diag-clear"); if (dx) dx.onclick = () => { sfx.tap(); try { localStorage.removeItem("cometrun:diag"); } catch (e) {} renderSettings(); };
     drawGapDemo();
   }
-  /* v48 (urgent fix 1): the radio check. Runs inside the tap (so phones allow it); if the voice hasn't started in 2 s, show help. */
+  /* the radio check. Runs inside the tap (so phones allow it); if the voice hasn't started in 2 s, show help. */
   let voiceCheckTimer = 0;
   function voiceCheck() {
     clearTimeout(voiceCheckTimer);
@@ -4154,6 +4160,56 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
         : "No sound? Turn up media volume. On iPhone, also switch off silent mode. On Android, make sure a text-to-speech engine (Google Speech Services) is installed.";
       h.hidden = false;
     }, 2000);
+  }
+  /* Transfer progress: the whole save as one code (deflate + URL-safe base64, like challenge links). Loading a code backs up this device's save first, then reloads so every save repair runs on it */
+  const SAVE_CODE = "MP1-";
+  const withHead = (h, u8) => { const o = new Uint8Array(u8.length + 1); o[0] = h; o.set(u8, 1); return o; };
+  async function saveCode() {
+    const s = Object.assign({}, save); delete s.pb; /* today's race-your-best recording stays on this device */
+    const raw = new TextEncoder().encode(JSON.stringify(s));
+    if (canZip()) { try { return SAVE_CODE + b64e(withHead(1, await pipe(raw, new CompressionStream("deflate-raw"), 4e6))); } catch (e) {} }
+    return SAVE_CODE + b64e(withHead(0, raw));
+  }
+  async function readSaveCode(code) {
+    code = String(code || "").replace(/\s+/g, "");
+    if (!code.startsWith(SAVE_CODE) || code.length > 2e6) return null;
+    const all = b64d(code.slice(SAVE_CODE.length)); if (!all || all.length < 2 || all[0] > 1) return null;
+    let raw = all.subarray(1);
+    if (all[0] === 1) { if (!canZip()) return null; raw = await pipe(raw, new DecompressionStream("deflate-raw"), 4e6); }
+    const d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw));
+    return isObj(d) && Number.isFinite(d.coins) && Array.isArray(d.owned) ? d : null;
+  }
+  async function xferOut() {
+    sfx.tap();
+    const msg = $("#xfer-msg"); let code = "";
+    try { code = await saveCode(); } catch (e) { diag(e); }
+    if (!msg) return;
+    msg.hidden = false;
+    if (!code) { msg.textContent = "Couldn't make a save code on this device."; return; }
+    const show = () => { msg.innerHTML = `Copy this whole code:<input readonly value="${esc(code)}" aria-label="Save code">`; const f = msg.querySelector("input"); f.onfocus = () => f.select(); };
+    try { await navigator.clipboard.writeText(code); msg.textContent = "Save code copied. On your other device, open Settings > Transfer progress > Enter a code, and paste it."; } catch (e) { show(); }
+  }
+  function xferIn() {
+    sfx.tap();
+    const msg = $("#xfer-msg"); msg.hidden = false;
+    msg.innerHTML = `Paste a save code:<input id="xfer-code" autocomplete="off" spellcheck="false" aria-label="Save code"><div class="btns" style="justify-content:flex-start;margin-top:6px"><button class="btn alt" id="xfer-load">Load this save</button></div><div id="xfer-note"></div>`;
+    const inp = $("#xfer-code"), btn = $("#xfer-load"), note = $("#xfer-note");
+    let data = null;
+    inp.oninput = () => { data = null; btn.textContent = "Load this save"; note.textContent = ""; };
+    inp.focus({ preventScroll: true });
+    btn.onclick = async () => {
+      sfx.tap();
+      if (!data) {
+        try { data = await readSaveCode(inp.value); } catch (e) { data = null; }
+        if (!data) { note.textContent = "That code didn't work. Check that you copied all of it."; return; }
+        const stars = isObj(data.levels) ? Object.values(data.levels).reduce((a, v) => a + (Number.isInteger(v) ? v : 0), 0) : 0;
+        note.textContent = `This save has ◉ ${Math.floor(data.coins).toLocaleString()}, ${data.owned.length} ship${data.owned.length === 1 ? "" : "s"} and ★ ${stars}. It replaces the progress on this device, which is kept as a backup.`;
+        btn.textContent = "Tap again to load it"; return;
+      }
+      try { const cur = localStorage.getItem("cometrun:v2"); if (cur) localStorage.setItem("cometrun:v2:bak", cur); localStorage.setItem("cometrun:v2", JSON.stringify(data)); }
+      catch (e) { note.textContent = "Couldn't save on this device. Is storage full or turned off?"; return; }
+      location.reload();
+    };
   }
   /* Little picture of a thumb and the ship above it, so the gap and thumb side are easy to judge. */
   function drawGapDemo() {
@@ -4171,16 +4227,37 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
 
   // ---------- sizing ----------
+  let tabK = 1, bdTheme = null;
   function fit() {
-    const avail = innerHeight - $(".top").offsetHeight - $(".foot").offsetHeight - 44;
+    document.body.classList.remove("tablet"); stage.style.transform = stage.style.marginBottom = "";
+    const bars = $(".top").offsetHeight + $(".foot").offsetHeight, avail = innerHeight - bars - 44;
     const maxW = Math.min(document.body.clientWidth - 32, 420);
     const w = Math.max(220, Math.min(maxW, avail * 9 / 16));
-    stage.style.width = w + "px"; stage.style.height = (w * 16 / 9) + "px";
+    /* tablets: keep the 420-wide phone layout and scale it up as one picture, so text and art grow together. Phones never reach this */
+    const k = innerWidth >= 600 ? Math.min((innerWidth - 48) / 420, (innerHeight - 44) / (420 * 16 / 9 + bars), 2.4) : 1;
+    tabK = k >= 1.1 ? k : 1;
+    if (tabK > 1) {
+      document.body.classList.add("tablet"); document.body.style.setProperty("--k", tabK.toFixed(3));
+      stage.style.width = "420px"; stage.style.height = (420 * 16 / 9) + "px";
+      stage.style.transform = `scale(${tabK.toFixed(3)})`; stage.style.marginBottom = (420 * 16 / 9 * (tabK - 1)).toFixed(1) + "px";
+    } else { stage.style.width = w + "px"; stage.style.height = (w * 16 / 9) + "px"; }
+    $("#backdrop").hidden = tabK === 1; bdTheme = null;
+    resize();
+  }
+  /* the world's sky, blurred, around the stage on tablets. Painted once per world change, never per frame */
+  function paintBackdrop() {
+    const th = theme || TH.forDay(day); bdTheme = th;
+    const b = $("#backdrop"), bw = Math.ceil(innerWidth / 2), bh = Math.ceil(innerHeight / 2);
+    if (b.width !== bw || b.height !== bh) { b.width = bw; b.height = bh; }
+    const g = b.getContext("2d"), s = Math.max(bw / W, bh / H);
+    g.setTransform(s, 0, 0, s, (bw - W * s) / 2, (bh - H * s) / 2);
+    try { TH.drawBackground(g, 600, th, true); } catch (e) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#070a1a"; g.fillRect(0, 0, bw, bh); }
   }
   /* filling pixels is the phone's bottleneck: High draws at 2x at most, and autoDpr steps a slow phone down for the session */
   let autoDpr = 9, qProbe = null;
   function resize() {
-    const r = stage.getBoundingClientRect(), dpr = Math.min(lowGfx() ? 1.5 : 2, autoDpr, window.devicePixelRatio || 1);
+    const r = stage.getBoundingClientRect(), px = Math.sqrt(1.6e6 / Math.max(1, r.width * r.height)); /* tablets: about 1.6 million pixels at most; phones stay under it */
+    const dpr = Math.min(lowGfx() ? 1.5 : 2, autoDpr, window.devicePixelRatio || 1, px);
     SHIP3D.setGL(!lowGfx());
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
   }
@@ -4207,7 +4284,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   stage.addEventListener("pointerup", () => { finger = null; });
   stage.addEventListener("pointercancel", () => { finger = null; });
   addEventListener("keydown", e => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return; /* v37: typing a name never steers or starts a run */
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return; /* typing a name never steers or starts a run */
     if (state === "brief") { if (e.key === "Escape") skipBrief(); else if (e.key === " " || e.key === "Enter") { e.preventDefault(); radioTap(); } return; }
     if (e.key === "Escape" || e.key === "p") { if (state === "play") pause(); else if (state === "paused") resume(); return; }
     if (e.key === "ArrowLeft" || e.key === "a") { keys.l = true; e.preventDefault(); }
@@ -4223,7 +4300,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     /* hidden: stop the audio clock (the next tap resumes it); visible: bring the 3D ship back if the GPU dropped it */
     if (document.hidden) { try { if (ac && ac.state === "running") ac.suspend(); } catch (e) {} } else SHIP3D.recover();
   });
-  /* v30 (QA 2): leaving the app during the 3-2-1 resume countdown pauses again */
+  /* leaving the app during the 3-2-1 resume countdown pauses again */
   addEventListener("blur", () => { if (state === "play" || state === "countdown") pause(); });
   let resumeAt = 0;
   function pause() {
@@ -4262,11 +4339,11 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     for (const p of trail) p.y += 3 + me.t / 1800;
     trail.push({ x: me.x, y: me.y + 12 }); if (trail.length > 18) trail.shift();
     if (save.trail === "sparks" && me.t % 2 === 0) particles.push({ x: me.x + (Math.random() - .5) * 8, y: me.y + 14, vx: (Math.random() - .5) * 1.2, vy: 2 + Math.random() * 2, life: 18 + Math.random() * 10, color: Math.random() < .5 ? "#ffcc4d" : "#ff7a3d" });
-    /* v53 (3D-c): a faint glowing exhaust trail from the engines (display only; off in Low graphics) */
+    /* a faint glowing exhaust trail from the engines (display only; off in Low graphics) */
     if (!lowGfx() && me.alive && me.t % 3 === 0) { const fl = shipLook().flame; particles.push({ x: me.x + (Math.random() - .5) * 6, y: me.y + 15, vx: (Math.random() - .5) * .4, vy: 2.2 + Math.random(), life: 14 + Math.random() * 6, color: fl[0] === "#" ? fl : "#ff7a3d", s: 2.4 }); }
     let feverNow = false;
     for (const e of ev) {
-      /* v36 (fun plan 2): Fever starts at ×5 and ends on a hit or when the bar runs out */
+      /* Fever starts at ×5 and ends on a hit or when the bar runs out */
       if (e.type === "fever") { feverNow = true; toast(`FEVER · stars ×2 for ${Math.round(e.dur / TPS)}s`, true); sfx.fever(); vibrate([20, 30, 20]); if (!calm()) flash = { c: "255,150,70", a: .3 }; }
       if (e.type === "feverEnd" && !e.hit && me.alive) { if (e.pts > 0) toast(`Fever bonus +${e.pts.toLocaleString()}`, true); sfx.feverOut(); }
       if (e.type === "survived") floaters.push({ x: W / 2, y: H * 0.42, t: 0, text: e.event === "well" ? "BLACK HOLE CLOSED +100" : e.event === "flare" ? "FLARE SURVIVED +100" : "SURVIVED +100", color: e.event === "well" ? "#c58bff" : e.event === "flare" ? "#ff9a4d" : "#4fe0cf", size: 18 });
@@ -4289,18 +4366,18 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
         if (e.power === "nova") { runNovas++; rings.push({ x: me.x, y: me.y, r: 10, max: CR.NOVA_R, color: "#ffffff" }); shake = 10; flash = { c: "255,255,255", a: .5 }; hitStop(70); }
         if (e.power === "shield") flash = { c: "90,169,255", a: .35 };
       }
-      /* v38 escort: blocks shatter the rock; a hit on the Light Ship dims one of its lights */
+      /* escort: blocks shatter the rock; a hit on the Light Ship dims one of its lights */
       if (e.type === "block") { const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1.4); else burst(e.x, e.y, "#4fe0cf", 14); floaters.push({ x: e.x, y: e.y, t: 0, text: "BLOCK +" + e.pts, color: "#4fe0cf", size: 15 }); rings.push({ x: me.x, y: me.y, r: 10, max: 46, c: "79,224,207", v: 3, w: 2 }); sfx.core(); shake = Math.max(shake, 3); vibrate(15); }
       if (e.type === "escHit") { const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1); else burst(e.x, e.y, "#ff7a3d", 14); escFlash = 18; shake = Math.max(shake, 7); sfx.hit(); vibrate(40); flash = { c: "255,150,90", a: .25 }; if (e.hp > 0) { toast(`Light Ship hit · ${e.hp} light${e.hp > 1 ? "s" : ""} left`); radioSay("run.escHit", true); } }
-      /* v39 rescue: a caught pod docks into your ship; a bumped one drifts off, safe */
+      /* rescue: a caught pod docks into your ship; a bumped one drifts off, safe */
       if (e.type === "pod") { podFx.set(e.id, { at: me.t, x: e.x, y: e.y }); burst(e.x, e.y, "#bfe6ff", 22); burst(e.x, e.y, "#ffffff", 8); rings.push({ x: e.x, y: e.y, r: 6, max: 60, c: "191,230,255", v: 3.5, w: 2 }); floaters.push({ x: e.x, y: e.y - 14, t: 0, text: `RESCUED +${e.pts}`, color: "#bfe6ff", size: 16 }); sfx.mission(); vibrate(25); radioSay("run.podGot", true); }
       if (e.type === "podLost") { podFx.set(e.id, { at: me.t, x: e.x, y: e.y, lost: true }); if (e.why === "rock") { const a = rockAt(e.rx, e.ry, me.t, true); if (a) shatter(a, me.t, 1); } floaters.push({ x: e.x, y: Math.min(e.y, H - 40) - 14, t: 0, text: "POD DRIFTED OFF", color: "#8d93bf", size: 13 }); sfx.feverOut(); radioSay("run.podLost", true); }
-      /* v40 blackout: a star caught in the dark feeds the lamp */
+      /* blackout: a star caught in the dark feeds the lamp */
       if (e.type === "lamp") { rings.push({ x: me.x, y: me.y, r: 12, max: CR.LAMP_R0 + e.n * CR.LAMP_STEP, c: "255,214,150", v: 5, w: 2 }); floaters.push({ x: me.x, y: me.y - 40, t: 0, text: e.n >= CR.LAMP_MAX ? "LAMP FULL GLOW" : `LAMP ${e.n}/${CR.LAMP_MAX}`, color: "#ffe08a", size: 14 }); if (e.n >= CR.LAMP_MAX) radioSay("run.lampFull", true); }
-      /* v42 heist: a stolen fragment flies into your hold; being spotted flashes red and costs a shield (never the last) */
+      /* heist: a stolen fragment flies into your hold; being spotted flashes red and costs a shield (never the last) */
       if (e.type === "frag") { fragFx.set(e.id, { at: me.t, x: e.x, y: e.y }); burst(e.x, e.y, "#4fe0cf", 20); burst(e.x, e.y, "#ffffff", 6); floaters.push({ x: e.x, y: e.y - 14, t: 0, text: `FRAGMENT +${e.pts}`, color: "#4fe0cf", size: 16 }); sfx.core(); vibrate(20); radioSay("run.fragGot", true); }
       if (e.type === "spotted") { spotFx = 30; flash = { c: "255,79,98", a: .35 }; shake = Math.max(shake, 6); sfx.alarm(); vibrate([30, 30, 30]); floaters.push({ x: Math.max(92, Math.min(W - 92, me.x)), y: me.y - 42, t: 0, text: e.lost ? "SPOTTED · SHIELD −1" : "SPOTTED", color: "#ff8a96", size: 15 }); if (e.n === 1) radioSay("run.spotted", true); }
-      /* v43 beacon: the light pours up from your ship into the sky */
+      /* beacon: the light pours up from your ship into the sky */
       if (e.type === "beaconLit") {
         beaconFx = { t: me.t, x: e.x, y: e.y }; flash = { c: "255,224,138", a: .5 }; shake = Math.max(shake, 8); hitStop(120); vibrate([40, 30, 80]);
         sfx.boom(); burst(e.x, e.y, "#ffe08a", 34); burst(e.x, e.y, "#ffffff", 14);
@@ -4310,7 +4387,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       }
       if (e.type === "star" && e.mote && curLevel && curLevel.type === "beacon" && me.stars === Math.floor(curLevel.goal / 2)) radioSay("run.beaconHalf", true);
       if (e.type === "escLost") { escLostAt = performance.now(); sfx.feverOut(); toast("The Light Ship turned back"); }
-      /* v46 finale: a wingman's beam breaks a rock in its lane */
+      /* finale: a wingman's beam breaks a rock in its lane */
       if (e.type === "crewShot") { crewFx.push({ k: e.k, x: e.x, y: e.y, cx: e.cx, cy: e.cy, at: me.t }); const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1.2); else burst(e.x, e.y, CREW[CREW_FLY[e.k]].color, 12); tone(1250, .07, "square", .025, -800); }
       if (e.type === "smash") { const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1.6); else burst(e.x, e.y, "#ff7a3d", 14); }
       if (e.type === "hit") {
@@ -4349,7 +4426,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       }
     }
     if (world.bosses && RAD.cur && RAD.mode === "mini" && world.bosses.some(b => me.t === b.t0 - 8)) radioStop();
-    /* v34 (mission plan 3): the boss entrance. Display only: the course already holds meteors back for this window */
+    /* the boss entrance. Display only: the course already holds meteors back for this window */
     if (world.bosses) world.bosses.forEach((b, i) => {
       if (me.t !== b.t0 - ENT_LEAD || !me.alive) return;
       const k = bossKey(i), full = !save.camp.seen.includes(k);
@@ -4358,7 +4435,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       sfx.siren(); sfx.rumble(); vibrate([40, 60, 40]); $("#toast").hidden = true; radioStop();
       if (full) { RAD.lastMid = -1e9; RAD.said.delete("boss." + (bossIdx(i) + 1)); radioPlay(["boss." + (bossIdx(i) + 1)], "mini"); RAD.lastMid = me.t; }
     });
-    /* v53 (3D-c): a low rumble shakes the view while a husk closes in (gentle, under the close-call cap; still in Calm effects) */
+    /* a low rumble shakes the view while a husk closes in (gentle, under the close-call cap; still in Calm effects) */
     if (world.bosses && me.alive && !calm()) for (const b of world.bosses) { const p = me.t - (b.t0 - ENT_LEAD); if (p >= 0 && p < ENT_LEAD) shake = Math.max(shake, 1 + 1.8 * p / ENT_LEAD); }
     if (world.crew && me.t === world.crew.from + TPS && me.alive) { RAD.lastMid = -1e9; radioSay("run.crew", true); }
     if (world.heist && me.t === world.heist.from && me.alive) { toast("SEARCHLIGHT · stay out of the red light"); sfx.alarm(); vibrate([20, 40, 20]); RAD.lastMid = -1e9; radioSay("run.lightOn", true); }
@@ -4366,7 +4443,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (curLevel && curLevel.durT >= TPS * 24 && me.t === Math.floor(curLevel.durT / 2)) radioSay(curLevel.type === "escort" ? "run.escHalf" : "run.half", true);
     if (!curLevel && me.t === TPS * 40) radioSay("run.forty", true);
     if (!curLevel && mode === "daily" && day % 2 === 0 && me.t === TPS * 30) radioSay("run.rival", true);
-    /* v41 race: Kestrel calls it when the lead changes hands (once each way per run) */
+    /* race: Kestrel calls it when the lead changes hands (once each way per run) */
     if (curLevel && curLevel.rival && me.alive && me.t > TPS * 4 && me.t < curLevel.rival.t && me.t % 6 === 0) {
       const lead = me.score - CR.rivalScore(curLevel.rival, me.t);
       if (lead > 0 && raceLead !== 1) { if (raceLead === -1) { radioSay("run.passK", true); floaters.push({ x: me.x, y: me.y - 46, t: 0, text: "PASSED KESTREL", color: "#4fe0cf", size: 15 }); } raceLead = 1; }
@@ -4396,7 +4473,6 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     gates: { name: "GATES · fly through the gaps", tint: "140,160,255" },
     streaks: { name: "COMETS · watch the red lines", tint: "255,79,98" }
   };
-  const SECTOR_SKY = ["#0b1030", "#1c0f36", "#0a2733", "#2a0f24", "#0f2a1c", "#2b1a0b", "#14143a"];
   const POWER = {
     shield: { color: "#5aa9ff", label: "SHIELD +1", glyph: "+" },
     magnet: { color: "#ff7ad9", label: "MAGNET", glyph: "U" },
@@ -4410,23 +4486,23 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       save.coins += m.reward; runMissions.add(m.key); runMissionXP += LV.missionXP(DAILY.indexOf(m)); persist(); paintChips();
       if (live) { toast(`Mission done · +${m.reward} ◉`, true); sfx.mission(); }
     }
-    /* v28 (audit #2): a fixed bonus for clearing all three of the day's missions */
+    /* a fixed bonus for clearing all three of the day's missions */
     if (save.mAllDay !== day && DAILY.every(m => missionDone(m.key))) {
       save.mAllDay = day; save.coins += ALL_BONUS; runMissions.add("all"); runMissionXP += LV.ALL_XP; persist(); paintChips();
       if (live) setTimeout(() => { toast(`All 3 missions · +${ALL_BONUS} ◉ bonus`, true); sfx.best(); }, 900);
     }
   }
   const ALL_BONUS = 50;
-  let runMissionXP = 0; /* v49: mission XP earned this run, added with the run's XP at the end so no rank-up pops mid-run */
+  let runMissionXP = 0; /* mission XP earned this run, added with the run's XP at the end so no rank-up pops mid-run */
   // ---------- trophies (app-side; reads runs, never changes the rules) ----------
   save.ach = save.ach && typeof save.ach === "object" ? save.ach : {};
   save.rec = Object.assign({ stars: 0, near: 0, secs: 0, score: 0, mult: 1, golds: 0, gates: 0, novas: 0, ghostWins: 0, bosses: 0, wells: 0, flares: 0, escorts: 0 }, isObj(save.rec) ? save.rec : {});
   if (!Number.isInteger(save.rec.escorts) || save.rec.escorts < 0) save.rec.escorts = 0;
   if (!Number.isInteger(save.rec.pods) || save.rec.pods < 0) save.rec.pods = 0;
   if (!Number.isInteger(save.rec.blackouts) || save.rec.blackouts < 0) save.rec.blackouts = 0;
-  if (!Number.isInteger(save.rec.heists) || save.rec.heists < 0) save.rec.heists = 0; /* v42: Heists pulled off */
-  if (!Number.isInteger(save.rec.beacons) || save.rec.beacons < 0) save.rec.beacons = 0; /* v43: beacons lit */
-  if (!Number.isInteger(save.rec.races) || save.rec.races < 0) save.rec.races = 0; /* v41: races won against Kestrel */ /* v40: Blackout Runs finished */ /* v39: escape pods rescued, all time */
+  if (!Number.isInteger(save.rec.heists) || save.rec.heists < 0) save.rec.heists = 0;
+  if (!Number.isInteger(save.rec.beacons) || save.rec.beacons < 0) save.rec.beacons = 0;
+  if (!Number.isInteger(save.rec.races) || save.rec.races < 0) save.rec.races = 0;
   let runNovas = 0, runTrophies = [];
   const best = (k, v) => Math.max(save.rec[k] || 0, v || 0);
   /* live: can unlock mid-run from this run's stats. Others are checked when a run ends. */
@@ -4591,7 +4667,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
 
   // ---------- game over ----------
-  /* v36 (fun plan 3): "so close" bar and one next-goal line. Always about what's next, never about what went wrong */
+  /* "so close" bar and one next-goal line. Always about what's next, never about what went wrong */
   function closeHTML(text, frac) {
     return `<div class="close"><b>${text}</b><div class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%"></i></div></div>`;
   }
@@ -4608,13 +4684,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     const g = opts.sort((a, b) => b.f - a.f)[0];
     return `<div class="nextgoal"><div class="ng"><small>Next goal</small><span>${g.text}</span></div><div class="bar"><i style="width:${Math.round(g.f * 100)}%"></i></div></div>`;
   }
-  /* v49: a rank-up also says what it opened */
+  /* a rank-up also says what it opened */
   function rankUpHTML(ups, coins) {
     const opened = [].concat(...ups.map(unlocksAt)), newTitle = ups.some(lv => LV.rankName(lv) !== LV.rankName(lv - 1));
     return `<div class="lvup">Rank up! Pilot Lv ${save.pilot} · ${LV.rankName(save.pilot)}${newTitle ? " (new title)" : ""} · +${coins} ◉</div>${opened.length ? `<div class="next">Now open: <b style="color:var(--ink)">${opened.join(", ")}</b></div>` : ""}`;
   }
   function backToOver() { state = "over"; $("#over").hidden = false; }
-  /* ---------- THE ENDING (v46, mission plan 6; display only) ----------
+  /* ---------- THE ENDING (display only) ----------
      The Heart is reborn, every sector lights up, the crew says goodbye, then the credits roll over the beacon map.
      Calm effects (or reduce motion) shows it all as a still page you can scroll. */
   const ENDING_LINES = ["end.1", "end.2", "end.3", "end.4", "end.5"];
@@ -4658,7 +4734,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     $("#end-done").focus({ preventScroll: true });
   }
   function gameOver() {
-    if (state === "over") return; /* v31 (QA 6): never pay out a run twice */
+    if (state === "over") return; /* never pay out a run twice */
     if (curLevel) return finishLevel(false);
     state = "over";
     tutFinish(false); radioStop(); $("#toast").hidden = true;
@@ -4673,9 +4749,9 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     bumpStreak();
     const xpRun = LV.runXP(me, 0) + runMissionXP, upsRun = LV.addXP(save, xpRun); runMissionXP = 0;
     let upCoinsRun = 0; upsRun.forEach(lv => { upCoinsRun += LV.levelUpCoins(lv); }); save.coins += upCoinsRun;
-    if (upsRun.length) setTimeout(() => sfx.best(), 700); /* v36: the results screen already shows the rank-up line, so no toast over it */
+    if (upsRun.length) setTimeout(() => sfx.best(), 700); /* the results screen already shows the rank-up line, so no toast over it */
     const diff = me.score - ghost.score, p = world.partner, secs = me.t / TPS;
-    /* v37 (fun plan 1): a challenge race. Beating a friend's run counts once per link toward Rival Racer */
+    /* a challenge race. Beating a friend's run counts once per link toward Rival Racer */
     const isChal = mode === "challenge" && chal;
     if (isChal && diff > 0 && !me.quit && !save.chalBeat.includes(chal.key)) { save.chalBeat.push(chal.key); if (save.chalBeat.length > 60) save.chalBeat.shift(); }
     lastRun = { day: isChal ? chal.day : day, cfg: Object.assign({}, me.cfg), inputs: inputs.slice(), t: me.t, score: me.score };
@@ -4732,11 +4808,8 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (stamp) setTimeout(() => sfx.best(), 250);
   }
 
-  // ---------- CHALLENGE LINKS (v37, fun plan 1; app-side, replays through window.CR.step, never changes the rules) ----------
-  /* A link holds the course day, the ship and upgrades, the recorded inputs and the score, plus an optional name.
-     Inputs become a per-tick target path, delta + varint encoded, deflated when the browser can, then base64url.
-     Over 8,000 characters, only every 2nd (4th, ...) tick is kept and the rest is filled in by straight lines;
-     the link then carries the score of that smoothed run, so the ghost always matches what the link says. */
+  // ---------- CHALLENGE LINKS (app-side, replays through window.CR.step, never changes the rules) ----------
+  /* A link holds the course day, ship, upgrades, recorded inputs, score and a name. Over 8,000 characters, ticks are thinned and the link carries the smoothed run's score, so the ghost always matches it */
   /* links must open for a friend: the store apps run from a local app address, so they always share the web address */
   const devHost = location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const CH_FMT = 1, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
@@ -4934,10 +5007,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     chalCard(c, err);
   }
   addEventListener("hashchange", openChallengeFromHash);
-  window.__MP_SHIP = () => SHIP3D.glInfo(); /* v51: read-only, for automated tests */
+  window.__MP_SHIP = () => SHIP3D.glInfo(); /* read-only, for automated tests */
   window.__MP_GLTEST = () => SHIP3D.glLoseExt(); /* for automated tests: simulate a lost GPU context */
-  window.__MP_ROCKS = () => M3.info(); /* v52: read-only, for automated tests */
-  window.__MP_GFX = () => ({ dpr: cv.width / Math.max(1, stage.getBoundingClientRect().width), autoDpr, draws: drawN, probing: !!qProbe }); /* read-only, for automated tests */
+  window.__MP_ROCKS = () => M3.info(); /* read-only, for automated tests */
+  window.__MP_GFX = () => ({ dpr: cv.width / Math.max(1, stage.getBoundingClientRect().width), autoDpr, tab: tabK, draws: drawN, probing: !!qProbe }); /* read-only, for automated tests */
   window.__MP_CHAL = { encodeRun, decodeRun, chalRun, inputSeries, seriesInputs }; /* for automated tests */
   /* the phone's back button in the store apps: true = handled here, false = on the start menu, so the app may offer to exit */
   function appBack() {
@@ -4953,7 +5026,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     return false;
   }
   window.__MP_APP = { back: appBack, pause: () => pause(), resumeAudio: () => audio(), state: () => state };
-  window.__MP_STATE = () => ({ state, mode, t: me ? me.t : 0, x: me ? me.x : 0, y: me ? me.y : 0, pods: me ? me.pods : 0, podLost: me ? me.podLost : 0, frags: me ? me.frags : 0, spotted: me ? me.spotted : 0, stars: me ? me.stars : 0, motes: me ? me.motes : 0, beaconLit: me ? me.beaconLit : null, lives: me ? me.lives : 0, alive: !!(me && me.alive), level: curLevel ? curLevel.n : 0, seed: curLevel ? curLevel.seed : "" }); /* v39: read-only, for automated tests */
+  window.__MP_STATE = () => ({ state, mode, t: me ? me.t : 0, x: me ? me.x : 0, y: me ? me.y : 0, pods: me ? me.pods : 0, podLost: me ? me.podLost : 0, frags: me ? me.frags : 0, spotted: me ? me.spotted : 0, stars: me ? me.stars : 0, motes: me ? me.motes : 0, beaconLit: me ? me.beaconLit : null, lives: me ? me.lives : 0, alive: !!(me && me.alive), level: curLevel ? curLevel.n : 0, seed: curLevel ? curLevel.seed : "" }); /* read-only, for automated tests */
 
   // ---------- drawing ----------
   const DUST = Array.from({ length: 90 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + (i % 3) * 0.35 }));
@@ -4973,7 +5046,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     SHIP3D.draw(ctx, x, y, { body, flame: flameC, model, alpha, t, scale, roll, thrust: flame, lights: alpha >= 1, boost: me && me.mult > 2 ? me.mult * 2 : 0 });
   }
   let previewTheme = null;
-  /* v51: pre-render the player's ship and the ghost ships in every banking step while the screen is calm (one per frame) */
+  /* pre-render the player's ship and the ghost ships in every banking step while the screen is calm (one per frame) */
   function warmShips() {
     const s = skin(), look = shipLook();
     if (look.body[0] !== "#") return; /* Prismatic shifts color every frame; it renders as it goes */
@@ -5032,7 +5105,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     }
     ctx.restore();
   }
-  /* v53 (3D-c): star bloom. One cached gold glow sprite (2.2× the star's radius, the art budget) drawn as light behind each
+  /* star bloom. One cached gold glow sprite (2.2× the star's radius, the art budget) drawn as light behind each
      star, replacing the per-star shadowBlur, so stars glow brighter and cost less to draw */
   const bloomArt = {};
   function bloomSprite(gold) {
@@ -5077,7 +5150,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.save(); ctx.shadowColor = "#ff4f62"; ctx.shadowBlur = 20; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(a.x, a.y, r * .8, 0, 6.28); ctx.fill(); ctx.restore();
       return;
     }
-    /* v28 (audit #4): weaving rocks are real 3D rocks on every theme, marked by a violet rim */
+    /* weaving rocks are real 3D rocks on every theme, marked by a violet rim */
     if (M3.draw(ctx, a, t, it.zig ? "#b07bff" : theme ? theme.a : "#ff7a3d", it.gate >= 0)) {
       if (it.zig) {
         ctx.save(); ctx.beginPath(); ctx.arc(a.x, a.y, r + 2, 0, 6.283);
@@ -5125,9 +5198,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     floaters.push({ x: W / 2, y: H * 0.38 + 30, t: 0, text: `+${e.pts.toLocaleString()}${e.clean ? " · NO HITS ×2" : ""}`, color: "#4fe0cf", size: 18 });
     toast(`Mothership destroyed · +${e.pts.toLocaleString()}`, true);
   }
-  /* ---------- BOSS ENTRANCE + LIGHT RETURNS (v34, mission plan 3; display only, never touches window.CR) ----------
-     3 s at most: alarms and a dim (0–2.25 s, while the course holds meteors back), the Silence's line on the radio,
-     the husk's silhouette and name plate, then BREAK THE CORE as the real Mothership descends. */
+  /* ---------- BOSS ENTRANCE + LIGHT RETURNS (display only): 3 s at most, inside the window where the course already holds meteors back ---------- */
   const ENT_LEAD = 135, ENT_TAIL = 45;
   let bossCine = new Map(), lightBack = null;
   const bossIdx = i => Math.max(0, Math.min(3, curLevel ? curLevel.w : i));
@@ -5209,7 +5280,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (!veilGrad) { veilGrad = ctx.createLinearGradient(0, 0, 0, H * 0.7); veilGrad.addColorStop(0, "rgba(79,224,207,.16)"); veilGrad.addColorStop(.5, "rgba(238,240,255,.06)"); veilGrad.addColorStop(1, "rgba(79,224,207,0)"); }
     ctx.save(); ctx.globalAlpha = Math.min(1, p / 40); ctx.fillStyle = veilGrad; ctx.fillRect(0, 0, W, H * 0.7); ctx.restore();
   }
-  /* v36 (fun plan 2): Fever warms the sky. One cached gradient, drawn behind the hazards; Calm effects turns it off */
+  /* Fever warms the sky. One cached gradient, drawn behind the hazards; Calm effects turns it off */
   function feverWarm() {
     if (!me || !(me.fever > 0) || calm() || !(state === "play" || state === "paused" || state === "countdown")) return 0;
     return Math.min(1, (me.feverMax - me.fever) / 20, me.fever / 30);
@@ -5259,9 +5330,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     ctx.restore();
     if (hurt && kill == null && state === "play" && Math.random() < 0.35) particles.push({ x: p.x + (Math.random() - .5) * 90, y: p.y + 8, vx: (Math.random() - .5) * .5, vy: -.6 - Math.random() * .6, life: 22 + Math.random() * 16, color: Math.random() < .4 ? "#ff7a3d" : "#5a628f", s: 3 + Math.random() * 3 });
   }
-  /* ---------- CREW WINGMEN (v46, the finale; display only, their paths and shots live in window.CR) ----------
-     Kestrel, Nova and Vega fly as translucent ships in their own colors. A shot is a short bright beam from the wingman
-     to the rock it breaks. Names show for the first few seconds so you know who's who. */
+  /* ---------- CREW WINGMEN (display only; paths and shots live in window.CR). Names show for the first seconds so you know who's who ---------- */
   const CREW_FLY = ["kestrel", "nova", "vega"];
   let crewFx = [];
   /* Each wingman is drawn once per banking step into a small canvas, so three crew ships cost three drawImage calls a frame */
@@ -5296,9 +5365,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       crewFx = crewFx.filter(f => t - f.at <= 12 && t >= f.at);
     }
   }
-  /* ---------- LIGHT SHIP (v38 escort; display only, its path and hit points live in window.CR) ----------
-     A small teal lantern barge with a white lamp dome. Its three hull lights are its hit points. The dashed ring is the
-     link: inside it your ship wears a teal shield bubble and blocks rocks. When it turns back it rises and fades, safe. */
+  /* ---------- LIGHT SHIP (display only; path and hit points live in window.CR). Its three hull lights are its hit points ---------- */
   let escFlash = 0, escLostAt = 0, escArt = null;
   /* Drawn once into small canvases (glow, hull, two link rings), so the Light Ship costs a few drawImage calls per frame */
   function escSprites() {
@@ -5340,9 +5407,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (escFlash > 0) { ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = `rgba(255,170,110,${escFlash / 30})`; ctx.beginPath(); ctx.ellipse(0, 2, 24, 13, 0, 0, 6.283); ctx.fill(); }
     ctx.restore();
   }
-  /* ---------- ESCAPE PODS (v39 rescue; display only, their paths and catches live in window.CR) ----------
-     A small white capsule with a dark window and a blinking blue beacon. Up high it wears a shield bubble (safe).
-     A dotted line marks where it will drift; caught pods shrink into your ship, bumped ones drift off and fade. */
+  /* ---------- ESCAPE PODS (display only; paths and catches live in window.CR). Up high a pod wears a shield bubble, because it can't be hit there ---------- */
   let podFx = new Map(), podArt = null;
   function podSprite() {
     const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d"); g.scale(3, 3); g.translate(16, 16);
@@ -5405,10 +5470,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.restore();
     }
   }
-  /* ---------- HEIST (v42; display only, the searchlight's path, fragments and spotting live in window.CR) ----------
-     A small dark Silence eye under the HUD throws a red cone onto a sweeping spot with a dashed rim. While it warms up the
-     rim blinks thin and faint, so you always see where it will be before it can spot you. Fragments are small teal
-     diamonds like the Mothership's cores, with a dotted path and a marker on the top edge before they enter. */
+  /* ---------- HEIST (display only; searchlight, fragments and spotting live in window.CR). The spot blinks while it warms up, so you see it before it can spot you ---------- */
   let fragFx = new Map(), spotFx = 0;
   /* The eye is pre-drawn once. The spot is one plain translucent circle with a dark outline and a red rim (white while
      flashing after a spot): cheaper on older phones than a gradient image */
@@ -5477,10 +5539,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       drawFrag(fp.x, fp.y, CR.FRAG_R * (1 + Math.sin(t * 0.18 + f.id) * .08), t, f.id);
     }
   }
-  /* ---------- LIGHT THE BEACON (v43; display only, the streams, catches and lighting live in window.CR) ----------
-     Light motes are small gold stars on a faint gold thread, one thread per stream, so a stream reads as one ribbon to ride.
-     A thin gold ring around your ship fills toward the goal. When it lights, a pillar of light rises from your ship and the
-     sky stays a little golden for the rest of the run. Sprites and gradients are cached; nothing per-object uses shadowBlur. */
+  /* ---------- LIGHT THE BEACON (display only; streams, catches and lighting live in window.CR). Sprites and gradients are cached, no shadowBlur ---------- */
   let beaconFx = null, moteArt = null, bVeil = null, bPillar = null;
   function moteSprite() {
     if (moteArt) return moteArt;
@@ -5646,9 +5705,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.fillStyle = "#ff4f62"; ctx.font = "700 20px 'Chakra Petch', sans-serif"; ctx.textAlign = "center"; ctx.fillText("!", it.x, 78);
     }
   }
-  /* ---------- BLACKOUT (v40; display only, the dark's timing and the lamp live in window.CR) ----------
-     A cached dark mask with a soft hole around the ship (one per lamp size), a warm lamp rim, then glints so every rock
-     and star stays readable at the edge of the dark. Comet warnings are redrawn on top. */
+  /* ---------- BLACKOUT (display only; the dark and the lamp live in window.CR). Glints keep every rock and star readable in the dark ---------- */
   const darkMasks = new Map(), DARK_C = "rgba(3,4,12,.95)";
   function darkMask(R) {
     if (darkMasks.has(R)) return darkMasks.get(R);
@@ -5725,7 +5782,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     ctx.restore();
   }
 
-  /* v53 (mission plan 8, 3D-c): camera lean and boss swoop for the background layer. null = no camera move (menus, Calm effects) */
+  /* camera lean and boss swoop for the background layer. null = no camera move (menus, Calm effects) */
   let camLean = 0, camSlide = 0, camZoom = 1, camNow = null;
   function camera(t, playing) {
     const live = playing && me && !calm() && state !== "over";
@@ -5741,6 +5798,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     return { a: camLean, x: camSlide, y, z };
   }
   function draw() {
+    if (tabK > 1 && (theme || TH.forDay(day)) !== bdTheme) paintBackdrop();
     const sx = cv.width / W, sy = cv.height / H;
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
     const playing = state === "play" || state === "dying" || state === "over" || state === "paused" || state === "countdown";
@@ -5749,13 +5807,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     camNow = null;
     const bgDark = me && world && world.blackout && (state === "play" || state === "dying" || state === "paused" || state === "countdown") && CR.blackoutAt(world, me.t) >= 1 && !(me.t - world.blackout.from < 40);
     if (bgDark) {
-      /* v40: in full blackout the scenery is hidden anyway, so only paint it inside the lamp */
+      /* in full blackout the scenery is hidden anyway, so only paint it inside the lamp */
       const Rl = CR.LAMP_R0 + me.lamp * CR.LAMP_STEP;
       ctx.fillStyle = "#04050d"; ctx.fillRect(0, 0, W, H);
       ctx.save(); ctx.beginPath(); ctx.rect(me.x - Rl, me.y - Rl, Rl * 2, Rl * 2); ctx.clip();
       TH.drawBackground(ctx, bgT, theme, lowGfx(), feverWarm()); ctx.restore();
     } else if (theme) {
-      /* v53 (3D-c): the camera. The sky leans and slides a little as you bank, and swoops during a boss entrance.
+      /* the camera. The sky leans and slides a little as you bank, and swoops during a boss entrance.
          Only the background moves, so every hazard stays exactly where it hits. Overscanned so no edge shows. */
       const cam = camera(t, playing);
       camNow = cam; /* the lean itself turns the near star dust below; rotating the whole sky costs too much on older phones */
@@ -5784,7 +5842,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     }
     if (cd) ctx.restore();
     if (!world) return;
-    /* v32: the briefing shows your ship idling on the pad; LAUNCH lights the engines */
+    /* the briefing shows your ship idling on the pad; LAUNCH lights the engines */
     if (state === "brief" || state === "launch") {
       const lk = state === "launch" ? Math.min(1, (performance.now() - launchAt) / 700) : 0;
       if (state === "launch") bgT += 4 * lk;
@@ -5797,7 +5855,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (playing) drawCometWarn(vt);
     if (playing) { drawWell(t); drawFlare(t); drawEntranceBack(t); drawSearchlight(t); }
     const act = CR.active(world, vt);
-    /* v40: in full blackout, hazards far outside the lamp are only drawn as glints (cheaper than the full 3D rock) */
+    /* in full blackout, hazards far outside the lamp are only drawn as glints (cheaper than the full 3D rock) */
     const darkR = playing && me && world.blackout && CR.blackoutAt(world, t) >= 1 ? CR.LAMP_R0 + me.lamp * CR.LAMP_STEP : 0;
     for (const a of act) {
       const k = a.it.kind;
@@ -5817,10 +5875,10 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     }
     if (playing) { drawEscort(t); drawRescue(t); drawFrags(t); drawMotes(t); drawCrew(t); }
     if (playing) {
-      if (world.crew) { /* v46: on the finale your crew flies with you, so the practice ghost stays home */ }
+      if (world.crew) { /* on the finale your crew flies with you, so the practice ghost stays home */ }
       else if (t < ghost.path.length - 1) {
         ghostRoll += (Math.max(-0.7, Math.min(0.7, (ghost.path[t] - (ghost.path[t - 1] ?? ghost.path[t])) * 0.18)) - ghostRoll) * 0.2;
-        const gy = ghost.ys ? ghost.ys[t] : SHIP_Y; /* v37: a friend's ghost flies their real path, up and down too */
+        const gy = ghost.ys ? ghost.ys[t] : SHIP_Y; /* a friend's ghost flies their real path, up and down too */
         drawShip(ghost.path[t], gy, ghost.col || "#4fe0cf", ghost.col || "#4fe0cf", ghost.race ? 0.5 : 0.4, false, t, 1, ghostRoll, ghost.model);
         if (ghost.name) { ctx.save(); ctx.globalAlpha = .85; ctx.fillStyle = ghost.col || "#4fe0cf"; ctx.font = "700 11px 'Chakra Petch', sans-serif"; ctx.textAlign = "center"; ctx.fillText(ghost.name.toUpperCase(), ghost.path[t], gy + 32); ctx.restore(); }
         else { ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.globalAlpha = .85; ctx.fillText(world.partner[0], ghost.path[t], SHIP_Y + 34); ctx.globalAlpha = 1; }
@@ -5897,7 +5955,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.fillStyle = "#ffcc4d"; ctx.font = `700 ${14 + me.mult * 2}px 'Chakra Petch', sans-serif`;
       ctx.fillText("×" + me.mult, 22 + w, 30);
       if (me.fever > 0) {
-        /* v36: FEVER next to the multiplier, with a bar that drains as it runs out */
+        /* FEVER next to the multiplier, with a bar that drains as it runs out */
         const fx = 22 + w + ctx.measureText("×" + me.mult).width + 6, k = me.fever / me.feverMax;
         ctx.font = "700 11px 'Chakra Petch', sans-serif"; ctx.fillStyle = "#ff7a3d"; ctx.fillText("FEVER", fx, 21);
         const fw = ctx.measureText("FEVER").width;
@@ -5984,7 +6042,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (!frozen) stepChunks();
     for (const p of particles) { p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy = p.vy * .96 + (p.g || 0); p.life--; }
     particles = particles.filter(p => p.life > 0);
-    { const cap = lowGfx() ? 120 : 300; /* v53: the art budget (300, low 120) */ if (particles.length > cap) particles.splice(0, particles.length - cap); }
+    { const cap = lowGfx() ? 120 : 300; /* the art budget (300, low 120) */ if (particles.length > cap) particles.splice(0, particles.length - cap); }
     for (const f of floaters) f.t++;
     floaters = floaters.filter(f => f.t < 45);
     for (const g of rings) g.r += g.v || 7;
@@ -5998,7 +6056,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     {
       const run = me && (state === "play" || state === "countdown" || state === "dying");
       MUSIC.want.on = !save.musicOff;
-      /* v36 (fun plan 3): the run's music keeps playing on the results screen, so Retry jumps straight back into the beat */
+      /* the run's music keeps playing on the results screen, so Retry jumps straight back into the beat */
       MUSIC.want.style = run || (me && state === "over") ? (curLevel ? curLevel.w : theme ? theme.world : 0) : "menu";
       MUSIC.want.fever = !!(run && me.alive && me.fever > 0);
       MUSIC.want.boost = run ? Math.min(4, (sector || 1) - 1) : 0;
@@ -6013,7 +6071,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     if (previewTheme && !$("#levels").hidden) { const pv = $("#lv-prev"); if (pv) drawPreview(pv, previewTheme); }
   }
 
-  /* v30 (QA 3): if the start screen still can't draw from this save, offer a reset instead of a blank screen */
+  /* if the start screen still can't draw from this save, offer a reset instead of a blank screen */
   function rescue(err) {
     const o = $("#start"); let armed = false;
     o.innerHTML = `<h2>Meteor <span class="hl">Pilot</span></h2>
@@ -6023,7 +6081,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     o.hidden = false;
     $("#rescue").onclick = () => {
       if (!armed) { armed = true; $("#rescue").textContent = "Tap again to erase"; return; }
-      try { localStorage.removeItem("cometrun:v2"); } catch (e) {}
+      try { const raw = localStorage.getItem("cometrun:v2"); if (raw) localStorage.setItem("cometrun:v2:bak", raw); localStorage.removeItem("cometrun:v2"); } catch (e) {}
       location.reload();
     };
     try { console.warn("Meteor Pilot: start failed", err); } catch (e) {}
