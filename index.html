@@ -398,7 +398,7 @@ button.lk { cursor: pointer; }
 /* Meteor Pilot core: deterministic world, scoring rules, ghost bot, missions. No DOM. */
 (function (root) {
   const W = 360, H = 640, SHIP_Y = 560, SHIP_R = 13, TPS = 60, MAX_T = TPS * 240;
-  const MAX_LIVES = 4, MAGNET_T = TPS * 6, NOVA_R = 160, NEAR_BAND = 16;
+  const MAX_LIVES = 4, MAGNET_T = TPS * 6, NOVA_R = 160, NEAR_BAND = 16, CHAIN_T = 90, DARE_PTS = 150;
 
   function mulberry32(a) {
     return function () {
@@ -420,52 +420,132 @@ button.lk { cursor: pointer; }
   function twist(day) { const rng = mulberry32(hashStr("twist-" + day)); return rng() < 0.25 ? null : TWISTS[Math.floor(rng() * TWISTS.length)]; }
   /* Every meteor, star, power-up and event is fixed by the seed (and the day's twist), so everyone plays the same course. */
   const EVENT_LEN = { shower: TPS * 5, starrain: TPS * 4, gates: TPS * 5, streaks: TPS * 5 };
-  function makeWorld(seed, tw) {
-    const rng = mulberry32(hashStr(String(seed))), calm = tw === "calm", sr = tw === "giant" ? 14 : 10, gs = tw === "gold" ? 3 : 1;
-    const items = [], events = [];
+  /* daily and random courses (opt.v2): a special moment every 8-15 s, every event type before 2:10, none hidden by a boss.
+     Events 5 and 6 are harder repeats. Campaign levels keep the old schedule so their pars never move. */
+  const V2_EVENTS = [12, 38, 96, 126, 186, 222], SECTOR_AT = [0, 25, 53, 88, 118, 178, 205, 232];
+  const V2_WELLS = [30, 104, 212].map(s => TPS * s), V2_FLARES = [45, 136, 194].map(s => TPS * s);
+  /* hot start: a welcome star trail at 0:01, a magnet at 0:06 and a first V of rocks at 0:08 */
+  const TRAIL_T0 = 60, TRAIL_N = 6, TRAIL_GAP = 8, HOT_POWER_T = 360, HOT_V_T = 480;
+  const trailX = k => 180 + 70 * Math.sin(k * 0.55);
+  function sectorAt(t) { let n = 0; while (n < SECTOR_AT.length && t >= SECTOR_AT[n] * TPS) n++; return Math.max(1, n); }
+  function eventPlan(v2, calm, order) {
+    if (calm) return [];
+    return v2 ? V2_EVENTS.map((s, k) => ({ t: TPS * s, type: order[k % 4], dur: EVENT_LEN[order[k % 4]], hard: k >= 4 }))
+      : Array.from({ length: 8 }, (_, k) => ({ t: TPS * (20 + k * 25), type: order[k % 4], dur: EVENT_LEN[order[k % 4]] }));
+  }
+  /* formations: rows of [dt ticks, dx px, r, vx, zig, zf, extra vy]; tiers unlock at sectors 1, 3 and 5. Wave: a 20 s calm, build, peak, breather rhythm */
+  const WAVE_T0 = 480, WAVE_LEN = 1200, FORM_TIER = [1, 3, 5], FORM_EVERY = 180, FORM_PH = 0.6;
+  const V_ROWS = [[16, -64, 12], [8, -32, 12], [0, 0, 13], [8, 32, 12], [16, 64, 12]];
+  const HOT_V = { rows: [[0, 0, 13], [8, -40, 12], [8, 40, 12]] }, FORMS = [
+    { tier: 0, rows: V_ROWS },
+    { tier: 0, rows: [[0, -62, 14], [0, 62, 14]] },
+    { tier: 0, rows: [[0, 0, 12], [10, 40, 12], [20, 80, 12], [30, 120, 12]] },
+    { tier: 1, rows: [0, 1, 2, 3, 4, 5].map(k => [k * 10, 0, 11, 0, 42, 0.05]) },
+    { tier: 1, rows: [[0, -150, 14, 1.3], [0, 150, 14, -1.3]] },
+    { tier: 1, curtain: true },
+    { tier: 2, rows: V_ROWS.map(q => [q[0], q[1] - 60, q[2]]).concat(V_ROWS.map(q => [q[0] + 30, q[1] + 60, q[2]])) },
+    { tier: 2, rows: [[0, -120, 11, 1.6], [12, 120, 11, -1.6], [24, -120, 11, 1.6], [36, 120, 11, -1.6]] },
+    { tier: 2, rain: true }
+  ];
+  const wavePhase = t => (((t - WAVE_T0) % WAVE_LEN) + WAVE_LEN) % WAVE_LEN / WAVE_LEN;
+  /** The rocks of one formation, placed at tick t (not yet clamped or checked). */
+  function formRocks(f, t, x0, sp, rng) {
+    let rows = f.rows;
+    if (f.curtain) { const hole = 1 + Math.floor(rng() * 6); rows = []; for (let i = 0; i < 8; i++) if (i !== hole) rows.push([0, 20 + i * 46 - x0, 12, 0, 0, 0, -0.6]); }
+    if (f.rain) { rows = []; for (let k = 0; k < 10; k++) rows.push([k * 4, -50 + rng() * 100, 8]); }
+    return rows.map(q => ({ t: t + q[0], kind: "rock", r: q[2], x: Math.max(q[2], Math.min(W - q[2], x0 + q[1])), vy: sp + 0.2 + (q[6] || 0), vx: q[3] || 0, zig: q[4] || 0, zf: q[5] || 0 }));
+  }
+  /** Fairness: while the formation crosses the ship's row there is always a free span the ship fits through. */
+  function formFair(rocks) {
+    let t0 = Infinity, t1 = -Infinity;
+    for (const o of rocks) { const a = o.t + (SHIP_Y - 30) / o.vy, b = o.t + (SHIP_Y + 30 + 2 * o.r) / o.vy; t0 = Math.min(t0, a); t1 = Math.max(t1, b); }
+    for (let t = Math.floor(t0); t <= t1; t += 2) {
+      const iv = [];
+      for (const o of rocks) { if (t < o.t) continue; const p = itemPos(o, t); if (Math.abs(p.y - SHIP_Y) <= 30 + o.r) iv.push([p.x - o.r, p.x + o.r]); }
+      iv.sort((a, b) => a[0] - b[0]);
+      let edge = 0, best = 0;
+      for (const v of iv) { best = Math.max(best, v[0] - edge); edge = Math.max(edge, v[1]); }
+      if (Math.max(best, W - edge) < 2 * (SHIP_R + 16)) return false;
+    }
+    return true;
+  }
+  function makeWorld(seed, tw, opt) {
+    const rng = mulberry32(hashStr(String(seed))), calm = tw === "calm", sr = tw === "giant" ? 14 : 10, gs = tw === "gold" ? 3 : 1, v2 = !!(opt && opt.v2);
+    const items = [];
     const order = ["shower", "gates", "starrain", "streaks"];
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-    if (!calm) for (let k = 0; k < 8; k++) { const t = TPS * (20 + k * 25); events.push({ t, type: order[k % 4], dur: EVENT_LEN[order[k % 4]] }); }
+    const events = eventPlan(v2, calm, order);
     const push = o => items.push(Object.assign({ id: items.length, vx: 0, zig: 0, zf: 0, spin: rng() * 6.28, power: null, gold: false, gate: -1, streak: false }, o));
-    let next = 50, gid = 0, ei = 0;
+    let next = 50, gid = 0, ei = 0, fid = 0, nextForm = HOT_V_T;
+    const frng = mulberry32(hashStr(seed + ":form")), queue = [];
+    const hide = DAILY_BOSSES.map(b => [b.t0 - BOSS_WARN, b.t0 + b.dur]);
+    const busy = (a, b) => events.some(e => a < e.t + e.dur + 20 && b > e.t - 20) || hide.some(h => a < h[1] + 180 && b > h[0]); /* boss bullets linger 3 s after it leaves */
+    /* place a formation; if it can't be crossed, drop its middle row (then give up) */
+    const formation = (f, t, sp) => {
+      const x0 = 60 + frng() * 240;
+      let rocks = formRocks(f, t, x0, sp, frng);
+      if (!formFair(rocks)) { rocks.splice(rocks.length >> 1, 1); if (!formFair(rocks)) return 0; }
+      fid++;
+      for (const o of rocks) { o.form = fid; queue.push(o); }
+      queue.sort((a, b) => a.t - b.t);
+      return rocks.length;
+    };
     for (let t = 0; t < MAX_T; t++) {
+      while (queue.length && queue[0].t <= t) push(queue.shift());
       while (ei < events.length && t >= events[ei].t + events[ei].dur) ei++;
       const ev = events[ei] && t >= events[ei].t ? events[ei] : null;
       const secs = t / TPS, sp = 2.6 + secs * 0.028;
+      if (v2 && t <= HOT_V_T + 8) {
+        const k = (t - TRAIL_T0) / TRAIL_GAP;
+        if (k >= 0 && k < TRAIL_N && k === Math.floor(k)) push({ t, kind: "star", r: sr, x: trailX(k), vy: 2.8 });
+        if (t === HOT_POWER_T) push({ t, kind: "power", r: 13, x: 90 + rng() * 180, vy: Math.min(sp, 3.4), power: "magnet" });
+        if (t === HOT_V_T) { formation(HOT_V, t, sp); nextForm = t + 360 + frng() * 180; }
+      }
       if (ev) {
-        const local = t - ev.t;
-        if (ev.type === "shower" && local % 8 === 0) { const r = 9 + rng() * 9; push({ t, kind: "rock", r, x: r + rng() * (W - 2 * r), vy: sp + 1 + rng() * 1.6 }); }
-        if (ev.type === "starrain" && local % 6 === 0) push({ t, kind: "star", r: sr, x: 20 + rng() * (W - 40), vy: 3 + rng(), gold: rng() < 0.06 * gs });
+        const local = t - ev.t, hard = !!ev.hard;
+        if (ev.type === "shower" && local % (hard ? 6 : 8) === 0) { const r = 9 + rng() * 9; push({ t, kind: "rock", r, x: r + rng() * (W - 2 * r), vy: sp + 1 + rng() * 1.6 }); }
+        if (ev.type === "starrain" && local % (hard ? 5 : 6) === 0) push({ t, kind: "star", r: sr, x: 20 + rng() * (W - 40), vy: 3 + rng(), gold: rng() < 0.06 * gs });
         if (ev.type === "gates" && local % 70 === 0 && local < ev.dur - 40) {
-          const gap = 84, gx = 30 + rng() * (W - 60 - gap);
+          const gap = hard ? 76 : 84, gx = 30 + rng() * (W - 60 - gap);
           for (let x = 14; x <= W - 14; x += 26) if (x < gx - 12 || x > gx + gap + 12) push({ t, kind: "rock", r: 13, x, vy: 3.3, gate: gid });
           gid++;
         }
-        if (ev.type === "streaks" && (tw === "storm" ? local % 22 === 14 : local % 34 === 20)) push({ t, kind: "rock", r: 9, x: 20 + rng() * (W - 40), vy: 11, streak: true });
+        if (ev.type === "streaks" && (tw === "storm" ? local % 22 === 14 : hard ? local % 26 === 16 : local % 34 === 20)) push({ t, kind: "rock", r: 9, x: 20 + rng() * (W - 40), vy: 11, streak: true });
         next = ev.t + ev.dur + 40;
         continue;
       }
       if (t < next) continue;
+      const ph = v2 && t >= WAVE_T0 ? wavePhase(t) : -1, wave = ph < 0 ? 1 : 1 - 0.28 * Math.sin(2 * Math.PI * ph);
+      if (v2 && t >= nextForm && ph < FORM_PH && !busy(t, t + 120)) {
+        const tier = sectorAt(t), pool = FORMS.filter(f => tier >= FORM_TIER[f.tier]);
+        const f = pool[Math.floor(frng() * pool.length)], n = formation(f, t, sp);
+        nextForm = t + FORM_EVERY + frng() * 120;
+        /* a formation stands in for the single rocks it replaces, so density only follows the wave */
+        if (n) { next = t + Math.round(Math.max(10, 40 - secs * 0.55) * wave * Math.min(n, 6)); continue; }
+      }
       const roll = rng();
-      const kind = secs > 8 && roll < 0.045 ? "power" : roll < 0.24 ? "star" : "rock";
+      const kind = secs > (v2 ? 12 : 8) && roll < 0.045 ? "power" : roll < (ph >= 0.7 && ph < 0.8 ? 0.45 : 0.24) ? "star" : "rock";
       const r = kind === "rock" ? 11 + rng() * 13 : kind === "star" ? sr : 13;
       const zig = kind === "rock" && secs > 12 && rng() < 0.2;
+      let x = r + rng() * (W - 2 * r);
+      /* keep the welcome trail's lane (x 140-290) free of rocks */
+      if (v2 && t < 300 && kind === "rock" && x + r > 140 && x - r < 290) x = x < 215 ? Math.max(r, 140 - r - (215 - x) * 0.4) : Math.min(W - r, 290 + r + (x - 215) * 0.4);
       push({
-        t, kind, r, x: r + rng() * (W - 2 * r), vy: kind === "rock" ? sp + rng() * 0.8 : Math.min(sp, 3.4),
+        t, kind, r, x, vy: kind === "rock" ? sp + rng() * 0.8 : Math.min(sp, 3.4),
         vx: kind === "rock" && !zig ? (rng() - 0.5) * 0.6 : 0,
         zig: zig ? 28 + rng() * 34 : 0, zf: zig ? 0.035 + rng() * 0.03 : 0,
         power: kind === "power" ? POWERS[Math.floor(rng() * 3)] : null,
         gold: kind === "star" && secs > 15 && rng() < 0.08 * gs
       });
-      next = t + Math.max(10, Math.round(40 - secs * 0.55 + rng() * 16));
+      next = t + Math.max(10, Math.round((40 - secs * 0.55 + rng() * 16) * wave));
     }
     if (tw === "lowgrav") for (const it of items) it.vy *= 0.8;
     /* Mirror Day flips every path left to right; wells, flares and bosses flip as they are set */
     if (tw === "mirror") for (const it of items) { it.x = W - it.x; it.vx = -it.vx; it.zig = -it.zig; }
-    const world = { seed: String(seed), items, events, partner: PARTNERS[Math.floor(rng() * PARTNERS.length)], twist: tw || null, mirror: tw === "mirror" };
+    const world = { seed: String(seed), items, events, partner: PARTNERS[Math.floor(rng() * PARTNERS.length)], twist: tw || null, mirror: tw === "mirror", v2 };
     setBosses(world, DAILY_BOSSES);
-    setWells(world, calm ? [] : DAILY_WELLS);
-    return setFlares(world, calm ? [] : DAILY_FLARES);
+    setWells(world, calm ? [] : v2 ? V2_WELLS : DAILY_WELLS);
+    return setFlares(world, calm ? [] : v2 ? V2_FLARES : DAILY_FLARES);
   }
 
   /* ---------- Solar flares: each beam is marked for BEAM_WARN ticks before it burns. Own rng ---------- */
@@ -680,7 +760,7 @@ button.lk { cursor: pointer; }
       combo: 0, mult: 1, maxMult: 1, magnet: 0, smashed: new Set(), close: new Set(), hitIds: new Set(),
       nearDone: new Set(), near: 0, powers: 0, gates: 0, gateHit: new Set(), gateDone: new Set(), golds: 0,
       bossHp: [], bossKill: [], bossHurt: [], cores: new Set(), coreCount: 0, bossesDown: 0, wells: 0, flares: 0, siphons: 0,
-      fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0 };
+      fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, chain: 0, lastNear: -999, daredevils: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0 };
   }
   /* Ship abilities. siphon: every SIPHON_EVERY stars restores a shield. phase: hits leave you phased twice as long, close calls pay double. */
   const SIPHON_EVERY = 15;
@@ -696,7 +776,7 @@ button.lk { cursor: pointer; }
   }
   function endFever(r, ev) { if (r.fever > 0) { r.fever = 0; ev.push({ type: "feverEnd", hit: true, pts: r.feverPts }); } }
   /* a hit: one shield gone, a blink, Fever over, and the combo lost unless Combo Guard keeps it */
-  function hurt(r, ev) { r.lives--; r.inv = invFor(r); endFever(r, ev); if (r.keep > 0) { r.keep--; ev.push({ type: "guard" }); } else { r.combo = 0; r.mult = 1; } }
+  function hurt(r, ev) { r.lives--; r.inv = invFor(r); r.chain = 0; endFever(r, ev); if (r.keep > 0) { r.keep--; ev.push({ type: "guard" }); } else { r.combo = 0; r.mult = 1; } }
 
   /* ---------- Escort: rocks that reach the Light Ship cost it 1 of 3 hp; inside its ring your touches block rocks (+20 × combo) ---------- */
   const ESC_Y = 440, ESC_R = 16, ESC_LINK = 84;
@@ -750,13 +830,17 @@ button.lk { cursor: pointer; }
   }
 
   /* one star catch (a course star or a beacon light mote). Combo, Fever, lamp and Siphon all work the same for both. */
-  function catchStar(world, r, ev, x, y, gold, mote) {
-    r.stars++; r.combo++;
+  /* one combo step (a star or a close call): every 3 raise the multiplier, and x5 starts Fever */
+  function comboUp(world, r, ev) {
+    r.combo++;
     r.mult = Math.min(5, 1 + Math.floor(r.combo / 3)); r.maxMult = Math.max(r.maxMult, r.mult);
     if (r.mult >= 5 && r.feverArmed && r.fever === 0) {
       r.feverArmed = false; r.fevers++; r.feverPts = 0; r.fever = r.feverMax = eventAt(world, r.t) ? FEVER_EVENT_T : FEVER_T;
       ev.push({ type: "fever", dur: r.fever });
     }
+  }
+  function catchStar(world, r, ev, x, y, gold, mote) {
+    r.stars++; comboUp(world, r, ev);
     const base = Math.round((gold ? 150 : 25) * r.mult * r.cfg.starMul), pts = r.fever > 0 ? base * 2 : base;
     if (r.fever > 0) r.feverPts += pts - base;
     r.bonus += pts; if (gold) r.golds++;
@@ -867,9 +951,13 @@ button.lk { cursor: pointer; }
           r.close.add(it.id);
         }
         if (r.close.has(it.id) && !r.hitIds.has(it.id) && !r.nearDone.has(it.id) && a.y - it.r > r.y + SHIP_R) {
-          const np = 10 * r.mult * (r.cfg.ability === "phase" ? 2 : 1);
+          /* close calls build the combo, and ones within 1.5 s chain up to x5; reaching x5 is a DAREDEVIL (+150) */
+          comboUp(world, r, ev);
+          const was = r.chain; r.chain = r.t - r.lastNear <= CHAIN_T ? Math.min(5, r.chain + 1) : 1; r.lastNear = r.t;
+          const np = 10 * r.mult * r.chain * (r.cfg.ability === "phase" ? 2 : 1);
           r.nearDone.add(it.id); r.near++; r.bonus += np;
-          ev.push({ type: "near", x: r.x, y: r.y - 30, pts: np });
+          ev.push({ type: "near", x: r.x, y: r.y - 30, pts: np, chain: r.chain });
+          if (r.chain === 5 && was < 5) { r.bonus += DARE_PTS; r.daredevils++; ev.push({ type: "daredevil", x: r.x, y: r.y - 30, pts: DARE_PTS }); }
         }
       }
     }
@@ -1087,20 +1175,17 @@ button.lk { cursor: pointer; }
   ];
   /* gates missions only on days with an unhidden gates event before 60 s (same first rng draws as makeWorld) */
   const GATES_BY = TPS * 60;
-  function firstGatesAt(seed) {
+  function firstGatesAt(seed, v2) {
     const rng = mulberry32(hashStr(String(seed)));
     const order = ["shower", "gates", "starrain", "streaks"];
     for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
     const hide = DAILY_BOSSES.map(b => [b.t0 - BOSS_WARN, b.t0 + b.dur]);
-    for (let k = 0; k < 8; k++) {
-      const t = TPS * (20 + k * 25), dur = EVENT_LEN[order[k % 4]];
-      if (order[k % 4] === "gates" && !hide.some(h => t < h[1] && t + dur > h[0])) return t;
-    }
+    for (const e of eventPlan(v2, false, order)) if (e.type === "gates" && !hide.some(h => e.t < h[1] && e.t + e.dur > h[0])) return e.t;
     return Infinity;
   }
   function missions(day) {
     const rng = mulberry32(hashStr("missions-" + day));
-    const pool = MISSION_POOL.filter(m => m.id !== "gates" || (twist(day) !== "calm" && firstGatesAt("comet-" + day) < GATES_BY)), out = [];
+    const pool = MISSION_POOL.filter(m => m.id !== "gates" || (twist(day) !== "calm" && firstGatesAt("comet-" + day, true) < GATES_BY)), out = [];
     for (let tier = 0; tier < 3; tier++) {
       const m = pool.splice(Math.floor(rng() * pool.length), 1)[0];
       out.push(Object.assign({ key: m.id + tier, reward: 30 + tier * 30 }, m.make(m.sizes[tier])));
@@ -1140,14 +1225,14 @@ button.lk { cursor: pointer; }
     return { score: r.score, t: r.t, stars: r.stars, golds: r.golds, usedInputs: i };
   }
 
-  const dailyWorld = day => makeWorld("comet-" + day, twist(day));
+  const dailyWorld = day => makeWorld("comet-" + day, twist(day), { v2: true });
   function fmtTime(s) { return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0"); }
 
   root.CR = { MIN_Y, MAX_Y, W, H, SHIP_Y, SHIP_R, TPS, MAX_LIVES, MAGNET_T, NOVA_R, dayNumber, makeWorld, twist, TWISTS, dailyWorld, active, newRunner, step,
     recordGhost, missions, SKINS, fmtTime, loadoutCfg, replay, MAX_T,
     bossPos, bossActive, setBosses, hiddenAt, eventHidden, BOSS_WARN, BOSS_HP,
     setWells, wellAt, wellState, WELL_CORE, WELL_RANGE,
-    setFlares, beamsAt, BEAM_WARN, BEAM_FIRE, FLARE_LEN, SIPHON_EVERY, firstGatesAt, FEVER_T, FEVER_EVENT_T,
+    setFlares, beamsAt, BEAM_WARN, BEAM_FIRE, FLARE_LEN, SIPHON_EVERY, firstGatesAt, SECTOR_AT, sectorAt, FORMS, formRocks, formFair, FEVER_T, FEVER_EVENT_T, CHAIN_T, DARE_PTS,
     setEscort, escortAt, ESC_R, ESC_LINK, setRescue, podAt, POD_R, POD_SAFE_Y, POD_PTS, POD_VY,
     setBlackout, blackoutAt, LAMP_R0, LAMP_STEP, LAMP_MAX, recordRival, rivalScore,
     setHeist, lightAt, fragAt, HEIST_R, FRAG_R, FRAG_PTS, FRAG_VY, setBeacon, moteAt, MOTE_R, BEACON_PTS, setCrew, crewAt, CREW_N };
@@ -1166,9 +1251,9 @@ button.lk { cursor: pointer; }
   const day = Math.max(1, CR.dayNumber(new Date()));
   /* CHANGELOG: newest first, newest 3 only (older ones live in docs/CHANGELOG.md) */
   const CHANGELOG = [
-    { v: 71, date: "2026-12-11", notes: ["Cleaner text in flight: repeated points merge into one tag, like \"CLOSE ×3 +30\", and never pile on top of each other", "Messages now sit just under the score bar, out of the way of incoming meteors. Danger warnings show in red, solar flares in orange", "Trophy and mission messages wait until the Mothership or a flare has passed"] },
-    { v: 70, date: "2026-12-10", notes: ["A lighter, tidier game file, so it loads a little faster. Everything plays exactly the same", "Your coins, ships, stars and story carry over as always"] },
-    { v: 69, date: "2026-12-09", notes: ["Endless sectors: every 35 seconds you survive, your ship makes a hyperspace jump into a new sector with its own sky", "Your results now show how far you got, like \"Reached Sector 5\"", "Three new trophies for reaching Sectors 3, 5 and 7"] },
+    { v: 74, date: "2026-12-13", notes: ["Meteors now fly in formations: V shapes, pairs, stairs, snakes, pincers, curtains and more, each with its own way through", "New formations unlock as you jump sectors, so 3:00 plays differently from 0:30", "Runs breathe in 20-second waves: build, peak, then a breather with a shower of stars", "The daily course changed, so older challenge links won't open and your best-run ghost starts fresh"] },
+    { v: 73, date: "2026-12-13", notes: ["Close calls now build your combo, just like stars. Skim rocks to reach ×5 and Fever", "Close calls in a row chain up: CLOSE ×2, ×3, ×4, each worth more and ringing higher", "Chain five in a row for DAREDEVIL! +150", "Scoring changed, so older challenge links won't open and your best-run ghost starts fresh"] },
+    { v: 72, date: "2026-12-13", notes: ["Hot start: every daily run opens with a trail of stars to catch, a magnet at 0:06 and your first V of meteors at 0:08", "Something happens every few seconds: the first event arrives at 0:12, and all four event types now show up every day", "Hyperspace jumps come sooner: Sector 2 at 0:25 and Sector 3 at 0:53", "The daily course changed, so older challenge links won't open and your best-run ghost starts fresh"] },
   ];
   const DAILY = CR.missions(day); /* the day's three missions */
   /* today's twist, shown on the start screen */
@@ -2392,13 +2477,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   let banner = null, toastQ = [];
   let booms = [], particles = [], floaters = [], rings = [], shake = 0, flash = null, acc = 0, last = 0, bgT = 0;
   let inputs = [], lastIn = null, trail = [], hTab = "ships", ghostPassed, bestBefore, bestToasted, runMissions, sector, magnetSpin = 0;
-  /* sectors: a new sky every 35 s (45 s would put Sector 7 past the 4:00 end of the daily course). Display only */
+  /* sectors: daily and random courses jump at CR.SECTOR_AT; campaign levels keep a new sky every 35 s. Display only */
   const SECTOR_T = TPS * 35, JUMP_MS = 600, CARD_MS = 1800;
   let jump = null, jumpSnap = null;
   const rocks = new Map();
   /* ---------- JUICE (display + pacing only; the simulation still runs the exact same ticks) ---------- */
   let chunks = [], shattered = new Set(), hitStopMs = 0, slowMs = 0, slowCool = 0, nearRing = null, comboGlow = 0;
-  const SLOW_LEN = 320, REDUCED_OS = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+  const SLOW_LEN = 320, CHAIN_SLOW = 420, REDUCED_OS = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
   const calm = () => save.set.motion === "on" || (save.set.motion === "auto" && REDUCED_OS);
   const hitStop = ms => { hitStopMs = Math.max(hitStopMs, ms); };
   /* Find the rock under an impact point at tick t. */
@@ -2462,7 +2547,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   /* Close-call slow motion: darker edges and a cyan shock ring around the ship. */
   function drawSlowMo() {
     if (slowMs > 0) {
-      const k = slowMs / SLOW_LEN;
+      const k = Math.min(1, slowMs / SLOW_LEN);
       const v = ctx.createRadialGradient(W / 2, H * .55, H * .3, W / 2, H * .55, H * .75);
       v.addColorStop(0, "rgba(4,10,24,0)"); v.addColorStop(1, `rgba(4,10,24,${.5 * k})`);
       ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
@@ -2491,7 +2576,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
   const sfx = {
     star: m => { const base = 520 * Math.pow(1.122, Math.min(12, me.combo)); tone(base, 0.12, "triangle", 0.1); tone(base * 1.5, 0.1, "sine", 0.05, 0, 0.04); },
-    near: () => tone(900, 0.12, "sine", 0.05, -500),
+    near: c => tone(900 * Math.pow(1.12, c || 1), 0.12, "sine", 0.05, -500), /* each link of a close-call chain rings higher */
     hit: () => { tone(160, 0.35, "sawtooth", 0.14, -110); tone(90, 0.4, "square", 0.06); },
     power: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "triangle", 0.09, 0, i * 0.06)),
     dead: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, "sawtooth", 0.08, 0, i * 0.11)),
@@ -2648,7 +2733,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     ["lv.survive", "bolt", "happy", "Just stay in one piece. That's the whole trick."],
     ["lv.stars", "bolt", "happy", "Stars in a row build your combo. Chain them!"],
     ["lv.score", "bolt", "smirk", "Combos and close calls pump your score. Live a little."],
-    ["lv.close", "bolt", "smirk", "Skim the rocks, don't kiss them. Close calls count."],
+    ["lv.close", "bolt", "smirk", "Skim the rocks, don't kiss them. Chain close calls!"],
     ["lv.gates", "bolt", "happy", "Gates are gaps in the rock walls. Thread them."],
     ["lv.golden", "bolt", "happy", "Golden stars are rare. Big shine, big points."],
     ["lv.rival", "kestrel", "smirk", "Kestrel here. Bet you can't beat my time."],
@@ -3367,7 +3452,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
 
   /* ---------- RACE YOUR BEST: save.pb holds today's best daily run's inputs, replayed through CR.step ---------- */
   save.racePb = save.racePb !== false;
-  const PB_VER = 28; /* bump when the course rules change, so an old recording never desyncs */
+  const PB_VER = 31; /* bump when the course rules change, so an old recording never desyncs */
   if (!save.pb || typeof save.pb !== "object" || !Array.isArray(save.pb.in) || save.pb.day !== day || save.pb.v !== PB_VER) save.pb = null;
   let pbRun = null, pbLive = null, pbEndToasted = false;
   const PB_COL = "#c58bff";
@@ -3388,7 +3473,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   // ---------- setup ----------
   function setup(daily) {
     mode = daily ? "daily" : "random";
-    world = daily ? CR.dailyWorld(day) : CR.makeWorld("comet-r-" + Math.random().toString(36).slice(2, 8));
+    world = daily ? CR.dailyWorld(day) : CR.makeWorld("comet-r-" + Math.random().toString(36).slice(2, 8), null, { v2: true });
     theme = daily ? TH.forDay(day) : TH.LIST[Math.floor(Math.random() * TH.LIST.length)];
     themeBase = theme.n - 1;
     ghost = CR.recordGhost(world);
@@ -4454,9 +4539,14 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       if (e.type === "star" && e.mote) { burst(e.x, e.y, "#ffe08a", lowGfx() ? 3 : 6); sfx.star(); if (e.mult > 1 && me.combo % 3 === 0 && !feverNow) toast(`Combo ×${e.mult}`, true); }
       else if (e.type === "star") { burst(e.x, e.y, "#ffcc4d", 10 + e.mult * 2); addFl({ x: e.x, y: e.y, t: 0, text: "+" + e.pts, color: "#ffcc4d", size: 14 + e.mult * 2 }); sfx.star(); if (e.mult > 1 && me.combo % 3 === 0 && !feverNow) { toast(`Combo ×${e.mult}`, true); } }
       if (e.type === "near") {
-        addFl({ x: e.x, y: e.y, t: 0, text: "CLOSE +" + e.pts, color: "#4fe0cf", size: 13 }); sfx.near(); shake = Math.max(shake, 3);
-        if (slowCool <= 0 && hitStopMs <= 0) { slowMs = SLOW_LEN; slowCool = 1400; nearRing = { t: 0 }; flash = flash || { c: "79,224,207", a: .22 }; }
+        /* a chain keeps one tag that counts up (CLOSE ×3 +90) instead of stacking new ones */
+        const ch = e.chain || 1, f = { x: e.x, y: e.y, t: 0, text: ch > 1 ? `CLOSE ×${ch} +${e.pts}` : "CLOSE +" + e.pts, color: "#4fe0cf", size: ch >= 3 ? 16 : 13, close: true };
+        if (ch > 1) floaters = floaters.filter(o => !o.close);
+        addFl(f); if (ch > 1 && !calm()) f.pop = 9;
+        sfx.near(ch); shake = Math.max(shake, ch >= 3 ? 4 : 3);
+        if ((slowCool <= 0 || ch >= 3) && hitStopMs <= 0) { slowMs = ch >= 3 ? CHAIN_SLOW : SLOW_LEN; slowCool = 1400; nearRing = { t: 0 }; flash = flash || { c: "79,224,207", a: .22 }; }
       }
+      if (e.type === "daredevil") { showBanner("DAREDEVIL!", "+" + e.pts, "#4fe0cf"); rings.push({ x: me.x, y: me.y, r: 10, max: 90, c: "79,224,207", v: 4, w: 3 }); vibrate([15, 30, 15]); sfx.mission(); }
       if (e.type === "power") {
         sfx.power(); burst(e.x, e.y, POWER[e.power].color, 22);
         addFl({ x: e.x, y: e.y, t: 0, text: POWER[e.power].label, color: POWER[e.power].color, size: 15 });
@@ -4554,7 +4644,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       if (me.t === e.t - 45 && !CR.eventHidden(world, e)) { toast(EVENT_INFO[e.type].name, e.type === "starrain" || (e.type === "shower" || e.type === "streaks" ? "danger" : 0)); sfx.alarm(); }
 
     }
-    const sec = 1 + Math.floor(me.t / SECTOR_T);
+    const sec = world.v2 ? CR.sectorAt(me.t) : 1 + Math.floor(me.t / SECTOR_T);
     if (sec > sector && me.alive) {
       sector = sec;
       if (!curLevel) { jump = { ms: 0, n: sec, from: theme, to: sectorTheme(sec), swapped: false, snap: false }; sfx.warp(); vibrate(20); }
@@ -4757,7 +4847,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   const TIPS = [
     "<b>Drag anywhere</b> to steer. Your ship flies just above your finger.",
     "Grab <b class=g>★</b> stars in a row. Every 3 raises your <b class=g>×combo</b>.",
-    "Dodge meteors, or skim past one for <b class=t>CLOSE</b> points. Your shields are top right."
+    "Skim past meteors for <b class=t>CLOSE</b> calls. They build your combo too, and in a row they chain. Shields are top right."
   ];
   let tut = null;
   function tutStart() {
@@ -4973,7 +5063,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   /* a link holds day, ship, upgrades, inputs, score and name; long runs are thinned and carry the thinned run's score */
   /* links must open for a friend: the store apps run from a local app address, so they always share the web address */
   const devHost = location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const CH_FMT = 1, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
+  const CH_FMT = 4, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
     : /github\.io$/.test(location.hostname) || devHost ? location.origin + location.pathname : "https://jimsky90.github.io/meteor-pilot/";
   save.chalName = typeof save.chalName === "string" ? save.chalName.slice(0, 12) : "";
   save.chalBeat = Array.isArray(save.chalBeat) ? save.chalBeat.filter(k => typeof k === "string").slice(-60) : [];
@@ -5361,6 +5451,8 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.save(); ctx.shadowColor = "#ff4f62"; ctx.shadowBlur = 20; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(a.x, a.y, r * .8, 0, 6.28); ctx.fill(); ctx.restore();
       return;
     }
+    /* rocks in a formation get a faint ring as they come in, so the shape reads as one pattern */
+    if (it.form && a.y < 120 && !calm()) { ctx.globalAlpha = .45 * (1 - Math.max(0, a.y) / 120); ctx.strokeStyle = "#eef0ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(a.x, a.y, r + 6, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
     /* weaving rocks are real 3D rocks on every theme, marked by a violet rim */
     if (M3.draw(ctx, a, t, it.zig ? "#b07bff" : theme ? theme.a : "#ff7a3d", it.gate >= 0)) {
       if (it.zig) {
