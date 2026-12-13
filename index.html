@@ -430,6 +430,22 @@ button.lk { cursor: pointer; }
   /* boost lanes: at each jump three boost orbs fall in three lanes; fly through the one you want (it lasts the whole run) */
   const BOOSTS = ["reach", "keep", "dare", "surge", "fuse", "hull"], BOOST_LANES = [70, 180, 290], BOOST_VY = 2.4, BOOST_R = 16, BOOST_MAX = 3;
   const boostAt = i => SECTOR_AT[i] * TPS - 150;
+  /* blasters fire by themselves at rocks in the lane; gate walls and comets are armored; close calls cool the heat, 100 vents */
+  const WEAPONS = { pulse: { every: 12, speed: 10, range: 300, dmg: 1, pattern: [[0, 0]], heat: 7, w: 3 } };
+  const HEAT_MAX = 100, HEAT_COOL = 0.3, VENT_T = 90, VENT_TO = 35, NEAR_COOL = 30, KILL_PTS = 5;
+  const hpOf = it => it.rubble ? 1 : it.heavy ? 12 : it.split ? 5 : it.r < 15 ? 2 : it.r < 20 ? 4 : 7;
+  const armored = it => it.gate >= 0 || !!it.streak;
+  /* rubble: tiny one-hit rocks in 2s and 3s, daily and random courses only; ids renumbered in time order */
+  function addRubble(seed, items, events, skip) {
+    const rng = mulberry32(hashStr(seed + ":rubble")), hide = DAILY_BOSSES.map(b => [b.t0 - BOSS_WARN, b.t0 + b.dur]);
+    for (let t = TPS * 6; t < MAX_T; t += 40 + Math.floor(rng() * 24)) {
+      const n = rng() < 0.6 ? 2 : 3, x0 = 40 + rng() * (W - 80 - 22 * (n - 1)), vx = (rng() - 0.5) * 0.5, sp = 2.6 + t / TPS * 0.028;
+      if (events.some(e => t >= e.t - 30 && t < e.t + e.dur + 30) || hide.some(h => t >= h[0] - 30 && t < h[1] + 30) || skip(t)) continue;
+      for (let k = 0; k < n; k++) items.push({ id: -1, t: t + k * 4, kind: "rock", r: 8 + rng() * 2, x: x0 + 22 * k, vy: sp + 0.4, vx, zig: 0, zf: 0, spin: rng() * 6.28, power: null, gold: false, gate: -1, streak: false, rubble: true });
+    }
+    items.sort((a, b) => a.t - b.t);
+    items.forEach((it, i) => { it.id = i; });
+  }
   /** The day's offer at jump i: 3 different boosts, the same for everyone. Hull Patch only at jumps 3 and 6. */
   function boostOffer(seed, i) {
     const rng = mulberry32(hashStr(seed + ":boost" + i)), pool = BOOSTS.filter(b => b !== "hull" || i === 3 || i === 6), out = [];
@@ -552,6 +568,7 @@ button.lk { cursor: pointer; }
       });
       next = t + Math.max(10, Math.round((40 - secs * 0.55 + rng() * 16) * wave));
     }
+    if (v2) addRubble(String(seed), items, events, clearSky);
     if (tw === "lowgrav") for (const it of items) it.vy *= 0.8;
     /* Mirror Day flips every path left to right; wells, flares and bosses flip as they are set */
     if (tw === "mirror") for (const it of items) { it.x = W - it.x; it.vx = -it.vx; it.zig = -it.zig; }
@@ -768,13 +785,44 @@ button.lk { cursor: pointer; }
   }
 
   function newRunner(cfg) {
-    cfg = Object.assign({ speed: 14, hit: SHIP_R, lives: 3, magnetT: MAGNET_T, novaR: NOVA_R, starMul: 1, keep: 0, ability: null }, cfg || {});
+    cfg = Object.assign({ speed: 14, hit: SHIP_R, lives: 3, magnetT: MAGNET_T, novaR: NOVA_R, starMul: 1, keep: 0, ability: null, weapon: { id: "pulse", mk: 1 } }, cfg || {});
     return { cfg, keep: cfg.keep, x: W / 2, y: SHIP_Y, lives: cfg.lives, inv: 0, stars: 0, got: new Set(), alive: true, t: 0, score: 0, bonus: 0,
       combo: 0, mult: 1, maxMult: 1, magnet: 0, smashed: new Set(), close: new Set(), hitIds: new Set(),
       nearDone: new Set(), near: 0, powers: 0, gates: 0, gateHit: new Set(), gateDone: new Set(), golds: 0,
       bossHp: [], bossKill: [], bossHurt: [], cores: new Set(), coreCount: 0, bossesDown: 0, wells: 0, flares: 0, siphons: 0,
       fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, chain: 0, lastNear: -999, daredevils: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0,
-      boost: { reach: 0, keep: 0, dare: 0, surge: 0, fuse: 0, hull: 0 }, boostDone: new Set(), boostBonus: 0, pick: [] };
+      boost: { reach: 0, keep: 0, dare: 0, surge: 0, fuse: 0, hull: 0 }, boostDone: new Set(), boostBonus: 0, pick: [],
+      wp: { cd: 20, heat: 0, vent: 0, shots: [], dmg: new Map(), kills: 0, killPts: 0, vents: 0, fired: 0, lastNear: 0 } };
+  }
+  /* one weapon tick at the end of step(); list = active(world, r.t) */
+  function fireTick(world, r, list, ev) {
+    const s = r.wp, WD = r.cfg.weapon && WEAPONS[r.cfg.weapon.id];
+    if (!WD || world.jam) return;
+    if (r.near !== s.lastNear) { s.heat = Math.max(0, s.heat - NEAR_COOL * (r.near - s.lastNear)); s.lastNear = r.near; }
+    if (s.vent > 0) { if (--s.vent === 0) s.heat = VENT_TO; } else s.heat = Math.max(0, s.heat - HEAT_COOL);
+    if (s.cd > 0) s.cd--;
+    const live = a => a.it.kind === "rock" && !r.smashed.has(a.it.id) && a.y > -10, lane = 50 + 30 * (WD.pattern.length - 1);
+    if (s.cd === 0 && s.vent === 0 && list.some(a => live(a) && r.y - a.y > 0 && r.y - a.y < WD.range && Math.abs(a.x - r.x) < lane)) {
+      s.cd = WD.every; s.heat += WD.heat; s.fired++;
+      for (const [ox, ang] of WD.pattern) s.shots.push({ x: r.x + ox, y: r.y - 16, vx: Math.sin(ang) * WD.speed, vy: -Math.cos(ang) * WD.speed, life: Math.round(WD.range / WD.speed), dmg: WD.dmg, w: WD.w });
+      if (s.heat >= HEAT_MAX) { s.vent = VENT_T; s.vents++; ev.push({ type: "vent" }); }
+    }
+    let n = 0;
+    for (const b of s.shots) {
+      b.x += b.vx; b.y += b.vy; b.life--;
+      let dead = b.life <= 0 || b.y < -20;
+      if (!dead) for (const a of list) {
+        if (!live(a) || Math.abs(a.x - b.x) > a.it.r + b.w || Math.abs(a.y - b.y) > a.it.r + 6) continue;
+        const it = a.it; dead = true;
+        if (armored(it)) { ev.push({ type: "ping", x: b.x, y: a.y + it.r * 0.7 }); break; }
+        const hp = hpOf(it), got = (s.dmg.get(it.id) || 0) + b.dmg;
+        if (got >= hp) { r.smashed.add(it.id); s.kills++; const pts = KILL_PTS * hp; r.bonus += pts; s.killPts += pts; ev.push({ type: "kill", id: it.id, x: a.x, y: a.y, hp, pts }); }
+        else { s.dmg.set(it.id, got); ev.push({ type: "chip", x: a.x, y: a.y + it.r * 0.6, left: hp - got }); }
+        break;
+      }
+      if (!dead) s.shots[n++] = b;
+    }
+    s.shots.length = n;
   }
   /* Ship abilities. siphon: every SIPHON_EVERY stars restores a shield. phase: hits leave you phased twice as long, close calls pay double. */
   const SIPHON_EVERY = 15;
@@ -948,7 +996,7 @@ button.lk { cursor: pointer; }
               if (b.it.kind !== "rock" || r.smashed.has(b.it.id) || b.y < -20) continue;
               if (Math.hypot(b.x - r.x, b.y - r.y) < r.cfg.novaR) { r.smashed.add(b.it.id); n++; ev.push({ type: "smash", x: b.x, y: b.y }); }
             }
-            r.bonus += 15 * n;
+            r.bonus += 15 * n; r.wp.heat = 0; r.wp.vent = 0;
           }
           ev.push({ type: "power", power: it.power, x: a.x, y: a.y });
         }
@@ -1096,6 +1144,7 @@ button.lk { cursor: pointer; }
       if (r.t === e.t + e.dur && !eventHidden(world, e)) { r.bonus += 100; ev.push({ type: "survived", event: e.type }); }
     }
     if (r.mult < 5) r.feverArmed = true;
+    if (r.alive) fireTick(world, r, list, ev);
     r.score = Math.floor(r.t / 6) + r.bonus;
     if (r.t >= MAX_T - 1) r.alive = false;
     return ev;
@@ -1241,7 +1290,7 @@ button.lk { cursor: pointer; }
     const s = SKINS.find(x => x.id === shipId) || SKINS[0];
     const lv = k => { const v = up && up[k]; return Number.isInteger(v) ? Math.max(0, Math.min(5, v)) : 0; };
     return { ship: s.id, ability: s.ability || null, speed: s.speed, hit: s.hit, lives: s.lives, magnetT: MAGNET_T + lv("magnet") * 90,
-      novaR: NOVA_R + lv("nova") * 25, starMul: 1 + lv("value") * 0.1, keep: lv("guard") };
+      novaR: NOVA_R + lv("nova") * 25, starMul: 1 + lv("value") * 0.1, keep: lv("guard"), weapon: { id: "pulse", mk: 1 } };
   }
 
   /* Replay a recorded run. inputs: [[ticksSincePrevChange, x, y], ...] with integer targets. */
@@ -1266,7 +1315,8 @@ button.lk { cursor: pointer; }
     setFlares, beamsAt, BEAM_WARN, BEAM_FIRE, FLARE_LEN, SIPHON_EVERY, firstGatesAt, SECTOR_AT, sectorAt, FORMS, formRocks, formFair, BOOSTS, boostOffer, boostAt, BOOST_LANES, FEVER_T, FEVER_EVENT_T, CHAIN_T, DARE_PTS,
     setEscort, escortAt, ESC_R, ESC_LINK, setRescue, podAt, POD_R, POD_SAFE_Y, POD_PTS, POD_VY,
     setBlackout, blackoutAt, LAMP_R0, LAMP_STEP, LAMP_MAX, recordRival, rivalScore,
-    setHeist, lightAt, fragAt, HEIST_R, FRAG_R, FRAG_PTS, FRAG_VY, setBeacon, moteAt, MOTE_R, BEACON_PTS, setCrew, crewAt, CREW_N };
+    setHeist, lightAt, fragAt, HEIST_R, FRAG_R, FRAG_PTS, FRAG_VY, setBeacon, moteAt, MOTE_R, BEACON_PTS, setCrew, crewAt, CREW_N,
+    armored, HEAT_MAX };
 })(typeof module !== "undefined" ? module.exports : window);
 </script>
 <script>
@@ -1282,15 +1332,15 @@ button.lk { cursor: pointer; }
   const day = Math.max(1, CR.dayNumber(new Date()));
   /* CHANGELOG: newest first, newest 3 only (older ones live in docs/CHANGELOG.md) */
   const CHANGELOG = [
+    { v: 76, date: "2026-12-13", notes: ["Blasters online! Your ship fires by itself at rocks ahead. Just steer", "Small rocks pop, big ones take many hits. Gate walls and comets are armored: dodge them", "The heat arc under your ship fills as you fire. Close calls cool it", "New rubble to shoot, so old challenge links won't open and your best-run ghost starts fresh"] },
     { v: 75, date: "2026-12-13", notes: ["Boost lanes: at every hyperspace jump, three boosts fall in three lanes. Fly through the one you want and keep it all run", "Six boosts to build with: Star Magnet, Combo Shield, Daredevil, Star Surge, Fever Fuse and Hull Patch. Each one stacks up to level III", "Your results show your build. New trophies: Full Build and Collector", "The course changed: old challenge links won't open, and your best-run ghost starts fresh"] },
     { v: 74, date: "2026-12-13", notes: ["Meteors now fly in formations: V shapes, pairs, stairs, snakes, pincers, curtains and more, each with its own way through", "New formations unlock as you jump sectors, so 3:00 plays differently from 0:30", "Runs breathe in 20-second waves: build, peak, then a breather with a shower of stars", "The daily course changed, so older challenge links won't open and your best-run ghost starts fresh"] },
-    { v: 73, date: "2026-12-13", notes: ["Close calls now build your combo, just like stars. Skim rocks to reach ×5 and Fever", "Close calls in a row chain up: CLOSE ×2, ×3, ×4, each worth more and ringing higher", "Chain five in a row for DAREDEVIL! +150", "Scoring changed, so older challenge links won't open and your best-run ghost starts fresh"] },
   ];
   const DAILY = CR.missions(day); /* the day's three missions */
   /* today's twist, shown on the start screen */
   const TWIST_INFO = { mirror: ["Mirror Day", "The whole course is flipped left to right."], storm: ["Comet Storm", "Half again as many warned comets streak down."],
     giant: ["Giant Stars", "Stars are bigger and easier to catch, worth the same."], lowgrav: ["Low Gravity", "Everything falls slower, so runs last longer."],
-    gold: ["Gold Rush", "Golden stars show up three times as often."], calm: ["Calm Skies", "No events and no black holes. Pure dodging."] };
+    gold: ["Gold Rush", "Golden stars show up three times as often."], calm: ["Calm Skies", "No events and no black holes. Just rocks and stars."] };
   const TWIST = TWIST_INFO[CR.twist(day)] || null;
   /* ---------- LEVELS + PILOT RANK (app-side; uses window.CR but never changes it) ---------- */
   function makeLevels(CR) {
@@ -1339,6 +1389,7 @@ button.lk { cursor: pointer; }
     function pickSeed(n, type, durT) {
       for (let k = 0; k < 200; k++) {
         const seed = `lvl-${n}-${k}`, world = CR.makeWorld(seed);
+        world.jam = true; /* courses are picked with an unarmed test pilot, so every mission keeps its course */
         if (n <= 10) CR.setWells(world, []);
         /* rescue: only a course where the ghost bot (who never leaves the bottom row) still saves enough pods and finishes */
         if (type === "rescue") {
@@ -1377,7 +1428,7 @@ button.lk { cursor: pointer; }
         }
         return { seed, world };
       }
-      const seed = `lvl-${n}-0`; return { seed, world: CR.makeWorld(seed) };
+      const seed = `lvl-${n}-0`; return { seed, world: Object.assign(CR.makeWorld(seed), { jam: true }) };
     }
 
     /** Full definition of level n (1-based). Deterministic: same for every player. */
@@ -1412,6 +1463,8 @@ button.lk { cursor: pointer; }
       CR.setBeacon(world, type === "beacon" ? beaconSpec(durT) : null);
       /* the finale "Dawn": the whole crew flies with you and blasts rocks in their lanes */
       CR.setCrew(world, n === COUNT ? { from: 2 * TPS, until: durT } : null);
+      /* close-call missions are pure dodging: the Silence jams the blasters */
+      world.jam = type === "close";
       const ghost = CR.recordGhost(world), rival = type === "race" ? CR.recordRival(world) : null;
       const starsAvail = world.items.filter(it => it.kind === "star" && it.t + 180 < durT && !CR.hiddenAt(world, it.t) && !world.swallow.has(it.id)).length;
       const baseScore = Math.floor(durT / 6) + Math.round(starsAvail * 25 * 0.55);
@@ -1427,8 +1480,8 @@ button.lk { cursor: pointer; }
       if (type === "beacon") goal = BEACON_GOAL;
       /* escort: blocked rocks pay points, so its par sits higher (tuned with a bot that just shadows the Light Ship) */
       /* rescue: each saved pod pays 150, so its par counts the 3 pods the goal needs */
-      const par = type === "beacon" ? round(Math.max(baseScore, ghost.score * 0.6), 50) : round(type === "score" ? goal * 1.2 : type === "race" ? goal * 1.12 : type === "escort" ? baseScore * 2.4 : type === "rescue" ? baseScore * (0.85 + w * 0.05) + RESCUE_GOAL * CR.POD_PTS : type === "heist" ? baseScore * (0.85 + w * 0.05) + HEIST_GOAL * CR.FRAG_PTS : baseScore * (0.85 + w * 0.05), 50);
-      const par3 = round(par * 1.3, 50);
+      const par0 = type === "beacon" ? round(Math.max(baseScore, ghost.score * 0.6), 50) : round(type === "score" ? goal * 1.2 : type === "race" ? goal * 1.12 : type === "escort" ? baseScore * 2.4 : type === "rescue" ? baseScore * (0.85 + w * 0.05) + RESCUE_GOAL * CR.POD_PTS : type === "heist" ? baseScore * (0.85 + w * 0.05) + HEIST_GOAL * CR.FRAG_PTS : baseScore * (0.85 + w * 0.05), 50);
+      const par = world.jam ? par0 : round(par0 * 1.1, 50), par3 = round(par * 1.3, 50); /* blasters add points, so armed pars sit 10% higher */
       const L = { n, w, i, type, dur, durT, seed, world, ghost, goal, par, par3, shieldCut: WORLDS[w].shieldCut, finale: type === "finale", podN: type === "rescue" ? POD_N : 0, fragN: type === "heist" ? FRAG_N : 0, rival };
       L.goalText = GOALS[type].text(L);
       cache.set(n, L);
@@ -2765,6 +2818,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     ["lv.stars", "bolt", "happy", "Stars in a row build your combo. Chain them!"],
     ["lv.score", "bolt", "smirk", "Combos and close calls pump your score. Live a little."],
     ["lv.close", "bolt", "smirk", "Skim the rocks, don't kiss them. Chain close calls!"],
+    ["lv.jam", "bolt", "worried", "The Silence jammed our blasters. Fly by skill, pilot!"],
     ["lv.gates", "bolt", "happy", "Gates are gaps in the rock walls. Thread them."],
     ["lv.golden", "bolt", "happy", "Golden stars are rare. Big shine, big points."],
     ["lv.rival", "kestrel", "smirk", "Kestrel here. Bet you can't beat my time."],
@@ -3468,7 +3522,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   function briefIdsForLevel(L) {
     if (L.n === 1 && firstFlight()) return ["first.1", "first.2", "first.3"];
     const M = MISSIONS[L.n];
-    if (M) return M.brief.map(id => ({ id, vars: { n: L.n, goal: L.goalText } })); /* "lv.goal" works here too */
+    if (M) return M.brief.map(id => ({ id, vars: { n: L.n, goal: L.goalText } })).concat(L.world.jam ? ["lv.jam"] : []); /* "lv.goal" works here too */
     if (L.finale) return ["lv.finale1", { id: "lv.goal", vars: { n: L.n, goal: L.goalText } }, "lv.finale2"];
     const ids = [{ id: "lv.goal", vars: { n: L.n, goal: L.goalText } }, "lv." + L.type];
     if (L.type === "escort") ids.unshift("esc.b1");
@@ -3483,7 +3537,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
 
   /* ---------- RACE YOUR BEST: save.pb holds today's best daily run's inputs, replayed through CR.step ---------- */
   save.racePb = save.racePb !== false;
-  const PB_VER = 32; /* bump when the course rules change, so an old recording never desyncs */
+  const PB_VER = 33; /* bump when the course rules change, so an old recording never desyncs */
   if (!save.pb || typeof save.pb !== "object" || !Array.isArray(save.pb.in) || save.pb.day !== day || save.pb.v !== PB_VER) save.pb = null;
   let pbRun = null, pbLive = null, pbEndToasted = false;
   const PB_COL = "#c58bff";
@@ -3707,6 +3761,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   }
   /* the how-to line in a level brief, by mission type */
   const TYPE_TIPS = {
+    close: L => `Close calls: the Silence jams your <b style="color:#7cf3ff">blasters</b> here. Pure dodging, so skim those rocks.`,
     rescue: L => `Rescue: touch a falling <b style="color:#bfe6ff">escape pod</b> to catch it. Its dotted line shows where it drifts. Low down, a rock can bump it away.`,
     blackout: L => `Blackout: the lights go out 3 s in. Only your <b style="color:var(--tide)">lamp</b> stays lit, and every <b style="color:var(--gold)">★</b> you catch makes it shine farther. Rocks glow at the edge of the dark.`,
     heist: L => `Heist: grab the falling <b style="color:var(--tide)">◆ core fragments</b>. Keep out of the <b style="color:var(--hurt)">red searchlight</b>: being spotted costs a shield, never the run.`,
@@ -4276,7 +4331,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     /* one short line of instructions. A brand-new player starts on Level 1, a short gentle course */
     o.innerHTML = `<div class="eyebrow">${first ? "First flight · Level 1" : mode === "daily" ? `Daily No. ${day} · ${theme.name}` : `Random course · ${theme.name}`}</div>
       <h2>Meteor <span class="hl">Pilot</span></h2>
-      <div class="quick"><b>Drag to fly.</b> Dodge rocks, grab <b style="color:var(--gold)">★</b>.</div>
+      <div class="quick"><b>Drag to fly.</b> Dodge rocks, grab <b style="color:var(--gold)">★</b>. Your <b style="color:#7cf3ff">blaster</b> fires by itself.</div>
       ${first ? "" : `<div class="next">Ghost ${p[0]} <b style="color:var(--ink)">${ghost.score.toLocaleString()}</b>${best ? ` · your best <b style="color:var(--ink)">${best.toLocaleString()}</b>` : ""}</div>`}
       ${!first && mode === "daily" && TWIST ? `<div class="twist"><b>Today's twist: ${TWIST[0]}</b><span>${TWIST[1]}</span></div>` : ""}
       <div class="duo"><button class="btn pulse" id="play">${first ? "Play" : "Play daily"}</button><button class="btn lvl" id="levels-btn">Levels ★ ${LV.total(save.levels)}</button></div>
@@ -4614,6 +4669,11 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       /* finale: a wingman's beam breaks a rock in its lane */
       if (e.type === "crewShot") { crewFx.push({ k: e.k, x: e.x, y: e.y, cx: e.cx, cy: e.cy, at: me.t }); const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1.2); else burst(e.x, e.y, CREW[CREW_FLY[e.k]].color, 12); tone(1250, .07, "square", .025, -800); }
       if (e.type === "smash") { const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 1.6); else burst(e.x, e.y, "#ff7a3d", 14); }
+      /* blasters: pops shatter, hits spark, armor pings */
+      if (e.type === "kill") { const a = rockAt(e.x, e.y, me.t, true); if (a) shatter(a, me.t, 0.5 + 0.15 * e.hp); else burst(e.x, e.y, "#7cf3ff", 8); addFl({ x: e.x, y: e.y - 12, t: 0, text: "POP +" + e.pts, color: "#7cf3ff", size: 13 }); tone(900 + 80 * Math.min(6, e.hp), .07, "triangle", .035, -450); }
+      if (e.type === "chip") burst(e.x, e.y, "#7cf3ff", 3);
+      if (e.type === "ping") burst(e.x, e.y, "#ffffff", 2);
+      if (e.type === "vent") { addFl({ x: me.x, y: me.y + 34, t: 0, text: "VENTING", color: "#ff9a4d", size: 13 }); tone(320, .3, "sawtooth", .03, -160); }
       if (e.type === "hit") {
         burst(me.x, me.y, "#ff7a3d", 18); shake = 14; flash = { c: "255,79,98", a: .45 }; sfx.hit(); vibrate(60);
         const a = rockAt(e.x, e.y, me.t, false); if (a) shatter(a, me.t, 1);
@@ -5111,7 +5171,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   /* a link holds day, ship, upgrades, inputs, score and name; long runs are thinned and carry the thinned run's score */
   /* links must open for a friend: the store apps run from a local app address, so they always share the web address */
   const devHost = location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const CH_FMT = 5, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
+  const CH_FMT = 6, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
     : /github\.io$/.test(location.hostname) || devHost ? location.origin + location.pathname : "https://jimsky90.github.io/meteor-pilot/";
   save.chalName = typeof save.chalName === "string" ? save.chalName.slice(0, 12) : "";
   save.chalBeat = Array.isArray(save.chalBeat) ? save.chalBeat.filter(k => typeof k === "string").slice(-60) : [];
@@ -6112,6 +6172,29 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.restore();
     }
   }
+  /* the player's bolts (#7cf3ff, never red), one cached sprite */
+  const boltArt = () => art("bolt", 24, 72, g => {
+    g.scale(2, 2);
+    g.fillStyle = "rgba(124,243,255,.32)"; g.beginPath(); g.ellipse(6, 18, 6, 18, 0, 0, 6.283); g.fill();
+    g.fillStyle = "#7cf3ff"; g.beginPath(); g.ellipse(6, 18, 3, 13, 0, 0, 6.283); g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.ellipse(6, 15, 1.3, 9, 0, 0, 6.283); g.fill();
+  });
+  function drawBolts() {
+    const img = boltArt();
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const b of me.wp.shots) ctx.drawImage(img, b.x - 4, b.y - 12, 8, 24);
+    ctx.restore();
+  }
+  /* heat arc under the ship; blinks while venting */
+  function drawHeat(t) {
+    const s = me.wp; if (!me.cfg.weapon || world.jam || (s.heat < 3 && !s.vent)) return;
+    const k = s.vent ? 1 : Math.min(1, s.heat / CR.HEAT_MAX), R = 25, a1 = Math.PI * .75;
+    ctx.save(); ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(7,10,26,.65)"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(me.x, me.y, R, Math.PI * .25, a1); ctx.stroke();
+    ctx.strokeStyle = s.vent ? (calm() || Math.floor(t / 6) % 2 ? "#ff9a4d" : "#ffffff") : k > .7 ? "#ff9a4d" : "#7cf3ff";
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(me.x, me.y, R, a1 - Math.PI * .5 * k, a1); ctx.stroke();
+    ctx.restore();
+  }
   /* Bullets: red glow, dark rim, white core, so they read on every background. */
   function drawShots(list, t) {
     if (!list.length) return;
@@ -6260,6 +6343,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
           ctx.beginPath(); ctx.arc(pbLive.xs[n - 1], pbLive.ys[n - 1], (t - n) * 1.2 + 6, 0, 6.28); ctx.stroke();
         }
       }
+      if (me.wp.shots.length) drawBolts();
       if (me.alive) {
         if (me.magnet > 0) {
           magnetSpin += 0.08;
@@ -6284,6 +6368,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
           ctx.beginPath(); ctx.arc(me.x, me.y, 24, 0, 6.283); ctx.stroke(); ctx.restore();
           drawShip(me.x + (calm() ? 0 : Math.sin(t * .7) * 1.5), me.y, shipLook().body, shipLook().flame, .45, true, t, sc3, shipRoll, mdl);
         } else if (!(me.inv > 0 && Math.floor(me.inv / 5) % 2)) drawShip(me.x, me.y, shipLook().body, shipLook().flame, 1, true, t, sc3, shipRoll, mdl);
+        drawHeat(t);
       }
     }
     drawShots(shots, t);
