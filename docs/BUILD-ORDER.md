@@ -10,10 +10,12 @@ One line per round. Skip a line when AUDIT-PROGRESS.md shows it done. Each plan 
 2. X4 close-call chains
 3. W1 blasters online (starter weapon, rock HP, heat, rubble, mission rules)
 4. A2 engines and lights that feel powered
-4b. S1 one mixer, loudness targets and ducking (+ audio_test.py)
+5a. S1 one mixer, loudness targets and ducking (+ audio_test.py)
+5b. S2 adaptive music engine (replaces the music half of X9)
+5c. S3 original themes and motifs (menu, daily, chapters, boss, Dawn, credits)
+5d. S10 every level has its own music and sound (owner request)
 5. W2 + A6 + S6 weapon feel and visual hooks (hits, cracks, sound, heat bar, tutorial, Classic setting; mounts, muzzle flash, bullets #7cf3ff)
 6. X2 waves and formations
-6b. S2 adaptive music engine (replaces the music half of X9)
 6c. S4 stars, close calls and rewards in key; one sound per meaning
 7. A1 every ship gets its own body
 8. W4 fair dailies (weapon of the day, armed ghosts, Classic mode). Must land before W5.
@@ -25,7 +27,6 @@ One line per round. Skip a line when AUDIT-PROGRESS.md shows it done. Each plan 
 13. W7 weapon boosts in the lanes, Surge power-up
 14. W5 the weapon line (seven more weapons)
 15. W6 the Armory (re-run the tools/econ model first)
-15b. S3 original themes and motifs (menu, daily, chapters, boss, Dawn, credits)
 16. A10 paints v2 (fix Prismatic and Black Hole)
 17. X6 perfect clears
 18. X9 camera follows the waves (music part done in S2)

@@ -547,3 +547,12 @@ This fits alongside the excitement plan (X1–X10) and the art plan (A1–A12), 
 - `docs/audio/reference-engine.js`: the complete reference implementation (mixer, music engine, songs, kits, stings, all SFX with trims and voice caps). It runs in an `AudioContext` or an `OfflineAudioContext`.
 - `docs/audio/offline-render-harness.js`: renders the engine offline in a browser page (used for the demos, and the template for `__MP_AUDIO.render` in S1).
 - `docs/audio/01…07-*.mp3`: the demos above (96 kbps MP3, 2.3 MB in total).
+
+## S10: Every level has its own music and sound (owner request, 2026-12-13)
+The owner wants each of the 40 story levels to sound different, not only each chapter. Build it on S2 (adaptive engine) and S3 (chapter themes, the Light and Silence motifs):
+- **One theme per chapter, 10 variations each.** Generate each level's music from its chapter theme plus a small, fixed per-level recipe kept as data in the MISSIONS table (about 30–60 bytes a level): key or mode shift, tempo (±12 BPM), lead instrument (one of 6 synth voices), drum pattern (one of 8), arp shape, bass rhythm, and one signature fill or motif fragment. Seed it from the level number so it's identical for everyone.
+- **Mission type flavors the mix:** Blackout is sparse with a heartbeat pulse; Escort is warm and steady; Heist is muted and tense with a ticking hi-hat; Race is faster with a driving kick; Rescue adds a hopeful bell answer when a pod is caught; Light the Beacon swells as the star count rises; boss levels (10, 20, 30, 40) switch to the Silence theme for the fight.
+- **Level ambience:** one looping ambience bed per world (a hum, wind, crystal shimmer or static), with one short world sting on launch and a level-specific victory sting from the level's motif fragment.
+- **Daily run:** follows the current sector's world, so each hyperspace jump changes the music on the beat.
+- **Budget:** about 3–4 KB of data and code on top of S2/S3. No audio files.
+- **Test:** offline-render the first 8 bars of all 40 levels and check that no two levels are identical (compare note and instrument fingerprints), that each sits within the loudness targets, and that nothing clips.
