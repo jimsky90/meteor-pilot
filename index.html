@@ -427,6 +427,15 @@ button.lk { cursor: pointer; }
   /* hot start: a welcome star trail at 0:01, a magnet at 0:06 and a first V of rocks at 0:08 */
   const TRAIL_T0 = 60, TRAIL_N = 6, TRAIL_GAP = 8, HOT_POWER_T = 360, HOT_V_T = 480;
   const trailX = k => 180 + 70 * Math.sin(k * 0.55);
+  /* boost lanes: at each jump three boost orbs fall in three lanes; fly through the one you want (it lasts the whole run) */
+  const BOOSTS = ["reach", "keep", "dare", "surge", "fuse", "hull"], BOOST_LANES = [70, 180, 290], BOOST_VY = 2.4, BOOST_R = 16, BOOST_MAX = 3;
+  const boostAt = i => SECTOR_AT[i] * TPS - 150;
+  /** The day's offer at jump i: 3 different boosts, the same for everyone. Hull Patch only at jumps 3 and 6. */
+  function boostOffer(seed, i) {
+    const rng = mulberry32(hashStr(seed + ":boost" + i)), pool = BOOSTS.filter(b => b !== "hull" || i === 3 || i === 6), out = [];
+    while (out.length < 3) out.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+    return out;
+  }
   function sectorAt(t) { let n = 0; while (n < SECTOR_AT.length && t >= SECTOR_AT[n] * TPS) n++; return Math.max(1, n); }
   function eventPlan(v2, calm, order) {
     if (calm) return [];
@@ -490,8 +499,12 @@ button.lk { cursor: pointer; }
       queue.sort((a, b) => a.t - b.t);
       return rocks.length;
     };
+    const jumps = v2 ? SECTOR_AT.slice(1).map((s, k) => boostAt(k + 1)) : [];
+    const clearSky = t => jumps.some(b => t >= b - 200 && t < b + 60);
     for (let t = 0; t < MAX_T; t++) {
       while (queue.length && queue[0].t <= t) push(queue.shift());
+      const bi = jumps.indexOf(t);
+      if (bi >= 0) boostOffer(String(seed), bi + 1).forEach((id, lane) => push({ t, kind: "boost", r: BOOST_R, x: BOOST_LANES[lane], vy: BOOST_VY, boost: id, set: bi + 1, lane }));
       while (ei < events.length && t >= events[ei].t + events[ei].dur) ei++;
       const ev = events[ei] && t >= events[ei].t ? events[ei] : null;
       const secs = t / TPS, sp = 2.6 + secs * 0.028;
@@ -514,7 +527,7 @@ button.lk { cursor: pointer; }
         next = ev.t + ev.dur + 40;
         continue;
       }
-      if (t < next) continue;
+      if (t < next || clearSky(t)) continue;
       const ph = v2 && t >= WAVE_T0 ? wavePhase(t) : -1, wave = ph < 0 ? 1 : 1 - 0.28 * Math.sin(2 * Math.PI * ph);
       if (v2 && t >= nextForm && ph < FORM_PH && !busy(t, t + 120)) {
         const tier = sectorAt(t), pool = FORMS.filter(f => tier >= FORM_TIER[f.tier]);
@@ -760,7 +773,8 @@ button.lk { cursor: pointer; }
       combo: 0, mult: 1, maxMult: 1, magnet: 0, smashed: new Set(), close: new Set(), hitIds: new Set(),
       nearDone: new Set(), near: 0, powers: 0, gates: 0, gateHit: new Set(), gateDone: new Set(), golds: 0,
       bossHp: [], bossKill: [], bossHurt: [], cores: new Set(), coreCount: 0, bossesDown: 0, wells: 0, flares: 0, siphons: 0,
-      fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, chain: 0, lastNear: -999, daredevils: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0 };
+      fever: 0, feverMax: 0, feverArmed: true, fevers: 0, feverPts: 0, chain: 0, lastNear: -999, daredevils: 0, escHp: null, blocks: 0, escLost: false, pods: 0, podLost: 0, podDone: new Set(), lamp: 0, frags: 0, fragDone: new Set(), spotted: 0, motes: 0, moteDone: new Set(), beaconLit: null, crewHits: 0,
+      boost: { reach: 0, keep: 0, dare: 0, surge: 0, fuse: 0, hull: 0 }, boostDone: new Set(), boostBonus: 0, pick: [] };
   }
   /* Ship abilities. siphon: every SIPHON_EVERY stars restores a shield. phase: hits leave you phased twice as long, close calls pay double. */
   const SIPHON_EVERY = 15;
@@ -834,14 +848,22 @@ button.lk { cursor: pointer; }
   function comboUp(world, r, ev) {
     r.combo++;
     r.mult = Math.min(5, 1 + Math.floor(r.combo / 3)); r.maxMult = Math.max(r.maxMult, r.mult);
-    if (r.mult >= 5 && r.feverArmed && r.fever === 0) {
-      r.feverArmed = false; r.fevers++; r.feverPts = 0; r.fever = r.feverMax = eventAt(world, r.t) ? FEVER_EVENT_T : FEVER_T;
+    if (r.mult >= (r.boost.fuse >= 2 ? 4 : 5) && r.feverArmed && r.fever === 0) {
+      r.feverArmed = false; r.fevers++; r.feverPts = 0; r.fever = r.feverMax = (eventAt(world, r.t) ? FEVER_EVENT_T : FEVER_T) + 90 * r.boost.fuse;
       ev.push({ type: "fever", dur: r.fever });
     }
   }
+  /* a boost already at its top level (Hull Patch: 2 picks) pays +300 instead */
+  function takeBoost(r, id, ev, x, y) {
+    if (r.boost[id] >= (id === "hull" ? 2 : BOOST_MAX)) { r.bonus += 300; r.boostBonus += 300; ev.push({ type: "boost", id, lv: r.boost[id], x, y, pts: 300 }); return; }
+    const lv = ++r.boost[id];
+    if (id === "keep") r.keep++;
+    if (id === "hull") r.lives = Math.min(Math.max(MAX_LIVES, r.cfg.lives + 1), r.lives + 1);
+    ev.push({ type: "boost", id, lv, x, y, pts: 0 });
+  }
   function catchStar(world, r, ev, x, y, gold, mote) {
     r.stars++; comboUp(world, r, ev);
-    const base = Math.round((gold ? 150 : 25) * r.mult * r.cfg.starMul), pts = r.fever > 0 ? base * 2 : base;
+    const base = Math.round((gold ? 150 : 25) * r.mult * r.cfg.starMul * (1 + 0.2 * r.boost.surge)), pts = r.fever > 0 ? base * 2 : base;
     if (r.fever > 0) r.feverPts += pts - base;
     r.bonus += pts; if (gold) r.golds++;
     ev.push({ type: "star", x, y, pts, mult: r.mult, gold, mote: !!mote });
@@ -911,8 +933,10 @@ button.lk { cursor: pointer; }
     for (const a of list) {
       const it = a.it, d = Math.hypot(a.x - r.x, a.y - r.y);
       if (it.kind === "star") {
-        const reach = r.magnet > 0 ? 95 : it.r + r.cfg.hit + 4;
+        const reach = r.magnet > 0 ? 95 : it.r + r.cfg.hit + 4 + 10 * r.boost.reach;
         if (d < reach && !r.got.has(it.id)) { r.got.add(it.id); catchStar(world, r, ev, a.x, a.y, it.gold); }
+      } else if (it.kind === "boost") {
+        if (d < it.r + r.cfg.hit + 6 && !r.boostDone.has(it.set)) { r.boostDone.add(it.set); r.got.add(it.id); takeBoost(r, it.boost, ev, a.x, a.y); }
       } else if (it.kind === "power") {
         if (d < it.r + r.cfg.hit + 6 && !r.got.has(it.id)) {
           r.got.add(it.id); r.powers++;
@@ -947,14 +971,14 @@ button.lk { cursor: pointer; }
           r.hitIds.add(it.id); hurt(r, ev);
           ev.push({ type: "hit", x: a.x, y: a.y });
           if (r.lives <= 0) { r.alive = false; ev.push({ type: "dead" }); break; }
-        } else if (d < hitR + NEAR_BAND && r.inv === 0) {
+        } else if (d < hitR + NEAR_BAND + 4 * r.boost.dare && r.inv === 0) {
           r.close.add(it.id);
         }
         if (r.close.has(it.id) && !r.hitIds.has(it.id) && !r.nearDone.has(it.id) && a.y - it.r > r.y + SHIP_R) {
           /* close calls build the combo, and ones within 1.5 s chain up to x5; reaching x5 is a DAREDEVIL (+150) */
           comboUp(world, r, ev);
           const was = r.chain; r.chain = r.t - r.lastNear <= CHAIN_T ? Math.min(5, r.chain + 1) : 1; r.lastNear = r.t;
-          const np = 10 * r.mult * r.chain * (r.cfg.ability === "phase" ? 2 : 1);
+          const np = Math.round(10 * r.mult * r.chain * (r.cfg.ability === "phase" ? 2 : 1) * (1 + 0.5 * r.boost.dare));
           r.nearDone.add(it.id); r.near++; r.bonus += np;
           ev.push({ type: "near", x: r.x, y: r.y - 30, pts: np, chain: r.chain });
           if (r.chain === 5 && was < 5) { r.bonus += DARE_PTS; r.daredevils++; ev.push({ type: "daredevil", x: r.x, y: r.y - 30, pts: DARE_PTS }); }
@@ -1087,6 +1111,13 @@ button.lk { cursor: pointer; }
       let cost = Math.abs(cx - g.x) * 0.02;
       for (const a of active(world, g.t)) {
         const dt = (SHIP_Y - a.y) / a.it.vy;
+        if (a.it.kind === "boost") {
+          /* one lane per jump, so ghosts show different builds */
+          if (g.boostDone.has(a.it.set) || dt < -4 || dt > 120) continue;
+          if (g.pick[a.it.set] == null) g.pick[a.it.set] = Math.floor(rng() * 3);
+          if (a.it.lane === g.pick[a.it.set] && Math.abs(a.x - cx) < 26) cost -= 8;
+          continue;
+        }
         if (dt < -4 || dt > 34) continue;
         const reach = Math.abs(cx - g.x) / 3.0;
         const gap = Math.abs(posAt(world, a.it, g.t + Math.max(0, dt)).x - cx);
@@ -1232,7 +1263,7 @@ button.lk { cursor: pointer; }
     recordGhost, missions, SKINS, fmtTime, loadoutCfg, replay, MAX_T,
     bossPos, bossActive, setBosses, hiddenAt, eventHidden, BOSS_WARN, BOSS_HP,
     setWells, wellAt, wellState, WELL_CORE, WELL_RANGE,
-    setFlares, beamsAt, BEAM_WARN, BEAM_FIRE, FLARE_LEN, SIPHON_EVERY, firstGatesAt, SECTOR_AT, sectorAt, FORMS, formRocks, formFair, FEVER_T, FEVER_EVENT_T, CHAIN_T, DARE_PTS,
+    setFlares, beamsAt, BEAM_WARN, BEAM_FIRE, FLARE_LEN, SIPHON_EVERY, firstGatesAt, SECTOR_AT, sectorAt, FORMS, formRocks, formFair, BOOSTS, boostOffer, boostAt, BOOST_LANES, FEVER_T, FEVER_EVENT_T, CHAIN_T, DARE_PTS,
     setEscort, escortAt, ESC_R, ESC_LINK, setRescue, podAt, POD_R, POD_SAFE_Y, POD_PTS, POD_VY,
     setBlackout, blackoutAt, LAMP_R0, LAMP_STEP, LAMP_MAX, recordRival, rivalScore,
     setHeist, lightAt, fragAt, HEIST_R, FRAG_R, FRAG_PTS, FRAG_VY, setBeacon, moteAt, MOTE_R, BEACON_PTS, setCrew, crewAt, CREW_N };
@@ -1251,9 +1282,9 @@ button.lk { cursor: pointer; }
   const day = Math.max(1, CR.dayNumber(new Date()));
   /* CHANGELOG: newest first, newest 3 only (older ones live in docs/CHANGELOG.md) */
   const CHANGELOG = [
+    { v: 75, date: "2026-12-13", notes: ["Boost lanes: at every hyperspace jump, three boosts fall in three lanes. Fly through the one you want and keep it all run", "Six boosts to build with: Star Magnet, Combo Shield, Daredevil, Star Surge, Fever Fuse and Hull Patch. Each one stacks up to level III", "Your results show your build. New trophies: Full Build and Collector", "The course changed: old challenge links won't open, and your best-run ghost starts fresh"] },
     { v: 74, date: "2026-12-13", notes: ["Meteors now fly in formations: V shapes, pairs, stairs, snakes, pincers, curtains and more, each with its own way through", "New formations unlock as you jump sectors, so 3:00 plays differently from 0:30", "Runs breathe in 20-second waves: build, peak, then a breather with a shower of stars", "The daily course changed, so older challenge links won't open and your best-run ghost starts fresh"] },
     { v: 73, date: "2026-12-13", notes: ["Close calls now build your combo, just like stars. Skim rocks to reach ×5 and Fever", "Close calls in a row chain up: CLOSE ×2, ×3, ×4, each worth more and ringing higher", "Chain five in a row for DAREDEVIL! +150", "Scoring changed, so older challenge links won't open and your best-run ghost starts fresh"] },
-    { v: 72, date: "2026-12-13", notes: ["Hot start: every daily run opens with a trail of stars to catch, a magnet at 0:06 and your first V of meteors at 0:08", "Something happens every few seconds: the first event arrives at 0:12, and all four event types now show up every day", "Hyperspace jumps come sooner: Sector 2 at 0:25 and Sector 3 at 0:53", "The daily course changed, so older challenge links won't open and your best-run ghost starts fresh"] },
   ];
   const DAILY = CR.missions(day); /* the day's three missions */
   /* today's twist, shown on the start screen */
@@ -3452,7 +3483,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
 
   /* ---------- RACE YOUR BEST: save.pb holds today's best daily run's inputs, replayed through CR.step ---------- */
   save.racePb = save.racePb !== false;
-  const PB_VER = 31; /* bump when the course rules change, so an old recording never desyncs */
+  const PB_VER = 32; /* bump when the course rules change, so an old recording never desyncs */
   if (!save.pb || typeof save.pb !== "object" || !Array.isArray(save.pb.in) || save.pb.day !== day || save.pb.v !== PB_VER) save.pb = null;
   let pbRun = null, pbLive = null, pbEndToasted = false;
   const PB_COL = "#c58bff";
@@ -4547,6 +4578,12 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
         if ((slowCool <= 0 || ch >= 3) && hitStopMs <= 0) { slowMs = ch >= 3 ? CHAIN_SLOW : SLOW_LEN; slowCool = 1400; nearRing = { t: 0 }; flash = flash || { c: "79,224,207", a: .22 }; }
       }
       if (e.type === "daredevil") { showBanner("DAREDEVIL!", "+" + e.pts, "#4fe0cf"); rings.push({ x: me.x, y: me.y, r: 10, max: 90, c: "79,224,207", v: 4, w: 3 }); vibrate([15, 30, 15]); sfx.mission(); }
+      if (e.type === "boost") {
+        const B = BOOST[e.id];
+        slowMs = Math.max(slowMs, 250); rings.push({ x: me.x, y: me.y, r: 10, max: 80, color: B[3] }); burst(e.x, e.y, B[3], 24);
+        sfx.power(); tone(1568, 0.16, "triangle", 0.07, 0, 0.26); vibrate(20);
+        showBanner(e.pts ? B[0].toUpperCase() + " MAX" : B[0].toUpperCase() + " " + ROMAN[e.lv], e.pts ? "+" + e.pts : "for the rest of this run", B[3]);
+      }
       if (e.type === "power") {
         sfx.power(); burst(e.x, e.y, POWER[e.power].color, 22);
         addFl({ x: e.x, y: e.y, t: 0, text: POWER[e.power].label, color: POWER[e.power].color, size: 15 });
@@ -4660,6 +4697,13 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     gates: { name: "GATES · fly through the gaps", tint: "140,160,255" },
     streaks: { name: "COMETS · watch the red lines", tint: "255,79,98" }
   };
+  /* boosts: name, glyph, label, color (never gold: gold is for stars) */
+  const BOOST = {
+    reach: ["Star Magnet", "SM", "REACH", "#ff7ad9"], keep: ["Combo Shield", "CS", "GUARD", "#8ca0ff"], dare: ["Daredevil", "DD", "DARE", "#4fe0cf"],
+    surge: ["Star Surge", "SS", "SURGE", "#7cf3a0"], fuse: ["Fever Fuse", "FF", "FUSE", "#ff7a3d"], hull: ["Hull Patch", "HP", "HULL", "#5aa9ff"]
+  };
+  const ROMAN = ["", "I", "II", "III"];
+  const buildText = r => CR.BOOSTS.filter(k => r.boost[k]).map(k => BOOST[k][0] + " " + ROMAN[r.boost[k]]).join(" · ");
   const POWER = {
     shield: { color: "#5aa9ff", label: "SHIELD +1", glyph: "+" },
     magnet: { color: "#ff7ad9", label: "MAGNET", glyph: "U" },
@@ -4684,7 +4728,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   // ---------- trophies (app-side; reads runs, never changes the rules) ----------
   save.ach = save.ach && typeof save.ach === "object" ? save.ach : {};
   save.rec = Object.assign({ stars: 0, near: 0, secs: 0, score: 0, mult: 1, golds: 0, gates: 0, novas: 0, ghostWins: 0, bosses: 0, wells: 0, flares: 0, escorts: 0 }, isObj(save.rec) ? save.rec : {});
-  counts(save.rec, ["escorts", "pods", "blackouts", "heists", "beacons", "races"]);
+  counts(save.rec, ["escorts", "pods", "blackouts", "heists", "beacons", "races", "bmax", "bkinds"]);
   let runNovas = 0, runTrophies = [];
   const best = (k, v) => Math.max(save.rec[k] || 0, v || 0);
   /* live: can unlock mid-run from this run's stats. Others are checked when a run ends. */
@@ -4702,6 +4746,8 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     { id: "sector3", icon: "S3", name: "Jumper", desc: "Reach Sector 3", coins: 20, goal: 3, live: true, of: r => Math.max(save.bestSector, r && !curLevel ? sector : 0) },
     { id: "sector5", icon: "S5", name: "Deep Space", desc: "Reach Sector 5", coins: 40, goal: 5, live: true, of: r => Math.max(save.bestSector, r && !curLevel ? sector : 0) },
     { id: "sector7", icon: "S7", name: "Far Horizon", desc: "Reach Sector 7", coins: 60, goal: 7, live: true, of: r => Math.max(save.bestSector, r && !curLevel ? sector : 0) },
+    { id: "fullbuild", icon: "III", name: "Full Build", desc: "Take one boost to level III in a run", coins: 30, goal: 3, live: true, of: r => best("bmax", r && Math.max(...Object.values(r.boost))) },
+    { id: "collector", icon: "◇5", name: "Collector", desc: "Take 5 different boosts in one run", coins: 30, goal: 5, live: true, of: r => best("bkinds", r && Object.values(r.boost).filter(Boolean).length) },
     { id: "score2k", icon: "2.5k", name: "High Flyer", desc: "Score 2,500 in one run", coins: 30, goal: 2500, live: true, of: r => best("score", r && r.score) },
     { id: "score5k", icon: "5k", name: "Meteor Legend", desc: "Score 5,000 in one run", coins: 60, goal: 5000, live: true, of: r => best("score", r && r.score) },
     { id: "well", icon: "◉", name: "Event Horizon", desc: "Ride out a black hole", coins: 25, goal: 1, live: true, of: r => best("wells", r && r.wells) },
@@ -4740,6 +4786,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     R.stars = best("stars", r.stars); R.near = best("near", r.near); R.secs = best("secs", Math.floor(r.t / TPS));
     R.score = best("score", r.score); R.mult = best("mult", r.maxMult); R.golds = best("golds", r.golds);
     R.gates = best("gates", r.gates); R.novas = best("novas", runNovas); R.bosses = best("bosses", r.bossesDown); R.wells = best("wells", r.wells); R.flares = best("flares", r.flares);
+    R.bmax = best("bmax", Math.max(...Object.values(r.boost))); R.bkinds = best("bkinds", Object.values(r.boost).filter(Boolean).length);
     if (beatGhost) R.ghostWins++;
     trophyCheck(r, false); persist();
   }
@@ -5024,6 +5071,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ${stamp ? `<div class="stamp${calm() ? " calm" : ""}">NEW BEST</div>` : ""}
       ${soClose ? closeHTML(me.score === bestBefore ? "You tied your best!" : `Only ${(bestBefore - me.score).toLocaleString()} from your best!`, me.score / bestBefore) : ""}
       <div class="verdict ${diff >= 0 ? "win" : "lose"}">${verdict}</div>
+      ${buildText(me) ? `<div class="next" id="over-build">Build: <b style="color:var(--ink)">${esc(buildText(me))}</b></div>` : ""}
       ${sector >= 2 ? `<div class="next" id="over-sector">Reached <b style="color:var(--ink)">Sector ${sector}</b> · ${esc(sectorTheme(sector).name)}${secBest ? " · your furthest yet" : ""}</div>` : ""}
       ${pbLine}
       ${lit ? `<div class="litline">Light returned to the sector</div>` : ""}
@@ -5063,7 +5111,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
   /* a link holds day, ship, upgrades, inputs, score and name; long runs are thinned and carry the thinned run's score */
   /* links must open for a friend: the store apps run from a local app address, so they always share the web address */
   const devHost = location.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const CH_FMT = 4, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
+  const CH_FMT = 5, CH_MAX = 8000, CH_BASE = NATIVE && NATIVE.webUrl ? NATIVE.webUrl
     : /github\.io$/.test(location.hostname) || devHost ? location.origin + location.pathname : "https://jimsky90.github.io/meteor-pilot/";
   save.chalName = typeof save.chalName === "string" ? save.chalName.slice(0, 12) : "";
   save.chalBeat = Array.isArray(save.chalBeat) ? save.chalBeat.filter(k => typeof k === "string").slice(-60) : [];
@@ -5369,7 +5417,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     const al = Math.max(0, Math.min(1, ms / 120, (life - ms) / 300)), y = H * 0.27;
     ctx.save(); ctx.globalAlpha = al; ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(4,5,13,.85)";
     ctx.font = "700 12px 'Chakra Petch', sans-serif"; ctx.lineWidth = 3;
-    const lab = `SECTOR ${jump.n}`.split("").join(String.fromCharCode(8202));
+    const lab = (`SECTOR ${jump.n}` + (world.v2 && !me.boostDone.has(jump.n - 1) && me.t < CR.boostAt(jump.n - 1) + 270 ? " · CHOOSE A BOOST" : "")).split("").join(String.fromCharCode(8202));
     ctx.strokeText(lab, W / 2, y - 28); ctx.fillStyle = theme.b; ctx.fillText(lab, W / 2, y - 28);
     ctx.font = "700 22px 'Chakra Petch', sans-serif"; ctx.lineWidth = 4;
     const nm = theme.name.toUpperCase(), shown = c ? nm : nm.slice(0, Math.ceil(nm.length * Math.min(1, ms / 200)));
@@ -5430,6 +5478,20 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     ctx.closePath(); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(0, 0, r * .22, 0, 6.283); ctx.fill(); ctx.restore();
+  }
+  /* boost orb: glyph, label and the level it gives; the two passed up fade */
+  function drawBoost(a, t) {
+    const B = BOOST[a.it.boost], lv = me ? me.boost[a.it.boost] : 0, r = a.it.r;
+    ctx.save(); ctx.translate(a.x, a.y);
+    if (me && me.boostDone.has(a.it.set)) ctx.globalAlpha = .22;
+    const hs = r * 2 + 40; ctx.drawImage(haloArt(B[3], .7), -hs / 2, -hs / 2, hs, hs);
+    ctx.fillStyle = "rgba(7,10,26,.82)"; ctx.strokeStyle = B[3]; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r * (1 + Math.sin(t * .1) * .06), 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = B[3]; ctx.font = "700 13px 'Chakra Petch', sans-serif"; ctx.fillText(B[1], 0, 1);
+    ctx.font = "700 11px 'Chakra Petch', sans-serif"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(4,5,13,.9)"; ctx.lineJoin = "round";
+    const lab = lv >= (a.it.boost === "hull" ? 2 : 3) ? "+300" : B[2] + " " + ROMAN[lv + 1];
+    ctx.strokeText(lab, 0, r + 12); ctx.fillStyle = "#eef0ff"; ctx.fillText(lab, 0, r + 12);
+    ctx.restore();
   }
   function drawPower(a, t) {
     const P = POWER[a.it.power], r = a.it.r * (1 + Math.sin(t * 0.12) * 0.08);
@@ -6161,6 +6223,7 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       if (k === "rock") { if (!(playing && (me.smashed.has(a.it.id) || (shattered.has(a.it.id) && me.inv > 0)))) drawMeteor(a, vt); }
       else if (playing && me.got.has(a.it.id)) continue;
       else if (k === "star") drawStar(a.x, a.y, a.it.r, vt, a.it.gold);
+      else if (k === "boost") drawBoost(a, vt);
       else drawPower(a, vt);
     }
     let shots = [];
@@ -6275,6 +6338,16 @@ vec3 bw=fwidth(vB);vec3 e3=smoothstep(vec3(0.0),bw*1.4,vB);float edge=min(min(e3
       ctx.fillStyle = "rgba(141,147,191,.3)"; ctx.fillRect(x0, 34, x1 - x0, 3);
       ctx.fillStyle = "#9fe8ff"; ctx.fillRect(x0, 34, (x1 - x0) * k, 3);
     }
+    /* boosts taken: a chip each, level as dots */
+    let bx = 14;
+    for (const k of CR.BOOSTS) {
+      const lv = me.boost[k]; if (!lv) continue;
+      ctx.fillStyle = BOOST[k][3]; ctx.beginPath(); ctx.arc(bx + 7, 64, 7, 0, 6.283); ctx.fill();
+      ctx.fillStyle = "#070a1a"; ctx.font = "700 8px 'Chakra Petch', sans-serif"; ctx.textAlign = "center"; ctx.fillText(BOOST[k][1], bx + 7, 67);
+      ctx.fillStyle = BOOST[k][3]; for (let i = 0; i < lv; i++) ctx.fillRect(bx + 2 + i * 4, 74, 3, 2);
+      bx += 20;
+    }
+    ctx.textAlign = "left";
     bossHud(t);
     if (curLevel) return levelHud(t);
     const gs = ghost.scores[Math.min(t, ghost.scores.length - 1)], lead = me.score - gs;
